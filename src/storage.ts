@@ -10,7 +10,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { isPriority, type Task } from "./types.ts";
 
-// Handy for tests and for keeping a separate task list.
+
 export function getTasksPath(env: NodeJS.ProcessEnv = process.env): string {
   const override = env.PSN_CLI_TASKS_FILE?.trim();
   return override || join(homedir(), ".psn-cli", "tasks.json");

@@ -76,7 +76,7 @@ describe("sortTasks", () => {
     const tasks = [
       task({ id: "low", title: "Low", priority: "low" }),
       task({ id: "high", title: "High", priority: "high" }),
-    ];
+    ];         
     const original = [...tasks];
 
     sortTasks(tasks);
