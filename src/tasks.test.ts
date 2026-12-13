@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  clearCompleted,
   createTask,
   deleteTask,
   nextPriority,
@@ -117,6 +118,22 @@ describe("task mutations", () => {
 
     expect(result[0]?.priority).toBe("low");
     expect(result[1]?.priority).toBe("high");
+  });
+
+  test("clears completed tasks and keeps the rest", () => {
+    const tasks = [
+      task({ id: "a", title: "A", completed: true }),
+      task({ id: "b", title: "B", completed: false }),
+      task({ id: "c", title: "C", completed: true }),
+    ];
+
+    expect(clearCompleted(tasks).map((item) => item.id)).toEqual(["b"]);
+  });
+
+  test("does nothing when there are no completed tasks", () => {
+    const tasks = [task({ id: "a", title: "A" })];
+
+    expect(clearCompleted(tasks)).toEqual(tasks);
   });
 });
 

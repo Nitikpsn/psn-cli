@@ -1,16 +1,18 @@
 import {
   TextAttributes,
   type InputRenderable,
+  type KeyEvent,
   type ScrollBoxRenderable,
 } from "@opentui/core";
 import { useKeyboard, useRenderer } from "@opentui/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getTasksPath, loadTasks, saveTasks } from "./storage.ts";
 import {
-  priorityMeta,
+  clearCompleted,
   createTask,
   deleteTask,
   nextPriority,
+  priorityMeta,
   setTaskPriority,
   sortTasks,
   toggleTask,
@@ -30,12 +32,14 @@ const colors = {
   success: "#4ade80",
 } as const;
 
+// Number keys let you pick a priority directly.
 const priorityKeys: Record<string, Priority> = {
   "1": "high",
   "2": "medium",
   "3": "low",
 };
 
+// The screen is either typing a new task or browsing the list.
 type Focus = "input" | "list";
 
 export function App() {
@@ -54,12 +58,20 @@ export function App() {
 
   const sortedTasks = useMemo(() => sortTasks(tasks), [tasks]);
 
-  const selectedIndex =
-    sortedTasks.length === 0
-      ? -1
-      : Math.max(0, sortedTasks.findIndex((task) => task.id === selectedId));
-  const selectedTask = selectedIndex >= 0 ? sortedTasks[selectedIndex] : undefined;
+  // Work out which row is highlighted. When nothing is selected yet we
+  // fall back to the first task so the list always has a cursor.
+  let selectedIndex = -1;
+  if (sortedTasks.length > 0) {
+    selectedIndex = 0;
+    for (let i = 0; i < sortedTasks.length; i++) {
+      if (sortedTasks[i]?.id === selectedId) {
+        selectedIndex = i;
+        break;
+      }
+    }
+  }
 
+  const selectedTask = sortedTasks[selectedIndex];
   const completedCount = tasks.filter((task) => task.completed).length;
   const activeCount = tasks.length - completedCount;
 
@@ -80,13 +92,14 @@ export function App() {
     }
   }, [tasks]);
 
+  // Keep the selected row visible as the list grows or the cursor moves.
   useEffect(() => {
     if (!selectedTask) return;
     listRef.current?.scrollChildIntoView(`task-${selectedTask.id}`, {
       align: "nearest",
       inset: 1,
     });
-  }, [sortedTasks, selectedIndex, selectedTask]);
+  }, [sortedTasks, selectedTask]);
 
   const quit = () => renderer.destroy();
 
@@ -107,10 +120,10 @@ export function App() {
   const moveSelection = (delta: number) => {
     if (sortedTasks.length === 0) return;
 
-    const nextIndex = Math.max(
-      0,
-      Math.min(sortedTasks.length - 1, selectedIndex + delta),
-    );
+    let nextIndex = selectedIndex + delta;
+    if (nextIndex < 0) nextIndex = 0;
+    if (nextIndex > sortedTasks.length - 1) nextIndex = sortedTasks.length - 1;
+
     const next = sortedTasks[nextIndex];
     if (next) setSelectedId(next.id);
   };
@@ -130,12 +143,12 @@ export function App() {
     if (!selectedTask) return;
 
     const remaining = sortedTasks.filter((task) => task.id !== selectedTask.id);
-    const fallback =
-      remaining[Math.min(selectedIndex, remaining.length - 1)] ??
-      remaining[remaining.length - 1] ??
-      null;
 
-    setSelectedId(fallback?.id ?? null);
+    // Select whatever took its place, or the new last task.
+    let nextTask = remaining[selectedIndex];
+    if (!nextTask) nextTask = remaining[remaining.length - 1];
+
+    setSelectedId(nextTask?.id ?? null);
     setTasks((current) => deleteTask(current, selectedTask.id));
     setStatus(`Deleted "${selectedTask.title}"`);
   };
@@ -147,7 +160,135 @@ export function App() {
     setStatus(`${priorityMeta[value].label} priority · "${selectedTask.title}"`);
   };
 
+  const clearDone = () => {
+    const doneCount = tasks.filter((task) => task.completed).length;
+    if (doneCount === 0) {
+      setStatus("No completed tasks to clear");
+      return;
+    }
+
+    setTasks((current) => clearCompleted(current));
+    setSelectedId(null);
+    setStatus(
+      `Cleared ${doneCount} completed task${doneCount === 1 ? "" : "s"}`,
+    );
+  };
+
+  const handleInputKey = (key: KeyEvent) => {
+    if (key.name === "tab") {
+      key.preventDefault();
+      setFocus("list");
+      return;
+    }
+
+    if (key.name === "escape") {
+      key.preventDefault();
+      if (inputRef.current?.value) {
+        inputRef.current.value = "";
+        setStatus("Draft cleared");
+      } else {
+        setFocus("list");
+      }
+      return;
+    }
+
+    if (!key.ctrl) return;
+
+    // Ctrl+P cycles through high, medium, and low.
+    if (key.name === "p") {
+      key.preventDefault();
+      const next = nextPriority(priority);
+      setPriority(next);
+      setStatus(`New task priority: ${priorityMeta[next].label}`);
+      return;
+    }
+
+    const next = priorityKeys[key.name];
+    if (next) {
+      key.preventDefault();
+      setPriority(next);
+      setStatus(`New task priority: ${priorityMeta[next].label}`);
+    }
+  };
+
+  const handleListKey = (key: KeyEvent) => {
+    if (key.name === "up" || key.name === "k") {
+      key.preventDefault();
+      moveSelection(-1);
+      return;
+    }
+
+    if (key.name === "down" || key.name === "j") {
+      key.preventDefault();
+      moveSelection(1);
+      return;
+    }
+
+    if (key.name === "home") {
+      key.preventDefault();
+      const first = sortedTasks[0];
+      if (first) setSelectedId(first.id);
+      return;
+    }
+
+    if (key.name === "end") {
+      key.preventDefault();
+      const last = sortedTasks[sortedTasks.length - 1];
+      if (last) setSelectedId(last.id);
+      return;
+    }
+
+    if (key.name === "return" || key.name === "space") {
+      key.preventDefault();
+      toggleSelected();
+      return;
+    }
+
+    if (key.name === "d" || key.name === "delete") {
+      key.preventDefault();
+      deleteSelected();
+      return;
+    }
+
+    if (key.name === "c") {
+      key.preventDefault();
+      clearDone();
+      return;
+    }
+
+    if (key.name === "p") {
+      key.preventDefault();
+      if (selectedTask) changePriority(nextPriority(selectedTask.priority));
+      return;
+    }
+
+    if (key.name === "1" || key.name === "2" || key.name === "3") {
+      key.preventDefault();
+      const next = priorityKeys[key.name];
+      if (next) changePriority(next);
+      return;
+    }
+
+    if (key.name === "a" || key.name === "i" || key.name === "tab") {
+      key.preventDefault();
+      setFocus("input");
+      return;
+    }
+
+    if (key.name === "escape") {
+      key.preventDefault();
+      setFocus("input");
+      return;
+    }
+
+    if (key.name === "q") {
+      key.preventDefault();
+      quit();
+    }
+  };
+
   useKeyboard((key) => {
+    // Ctrl+C quits no matter which part of the screen is focused.
     if (key.ctrl && key.name === "c") {
       key.preventDefault();
       quit();
@@ -155,108 +296,16 @@ export function App() {
     }
 
     if (focus === "input") {
-      if (key.name === "tab") {
-        key.preventDefault();
-        setFocus("list");
-        return;
-      }
-
-      if (key.name === "escape") {
-        key.preventDefault();
-        if (inputRef.current?.value) {
-          inputRef.current.value = "";
-          setStatus("Draft cleared");
-        } else {
-          setFocus("list");
-        }
-        return;
-      }
-
-      if (key.ctrl) {
-        if (key.name === "p") {
-          key.preventDefault();
-          const next = nextPriority(priority);
-          setPriority(next);
-          setStatus(`New task priority: ${priorityMeta[next].label}`);
-          return;
-        }
-
-        const next = priorityKeys[key.name];
-        if (next) {
-          key.preventDefault();
-          setPriority(next);
-          setStatus(`New task priority: ${priorityMeta[next].label}`);
-        }
-      }
-      return;
-    }
-
-    switch (key.name) {
-      case "up":
-      case "k":
-        key.preventDefault();
-        moveSelection(-1);
-        break;
-      case "down":
-      case "j":
-        key.preventDefault();
-        moveSelection(1);
-        break;
-      case "home":
-        key.preventDefault();
-        if (sortedTasks[0]) setSelectedId(sortedTasks[0].id);
-        break;
-      case "end": {
-        key.preventDefault();
-        const last = sortedTasks[sortedTasks.length - 1];
-        if (last) setSelectedId(last.id);
-        break;
-      }
-      case "return":
-      case "space":
-        key.preventDefault();
-        toggleSelected();
-        break;
-      case "d":
-      case "delete":
-        key.preventDefault();
-        deleteSelected();
-        break;
-      case "p":
-        key.preventDefault();
-        if (selectedTask) changePriority(nextPriority(selectedTask.priority));
-        break;
-      case "1":
-      case "2":
-      case "3": {
-        key.preventDefault();
-        const next = priorityKeys[key.name];
-        if (next) changePriority(next);
-        break;
-      }
-      case "a":
-      case "i":
-      case "tab":
-        key.preventDefault();
-        setFocus("input");
-        break;
-      case "escape":
-        key.preventDefault();
-        setFocus("input");
-        break;
-      case "q":
-        key.preventDefault();
-        quit();
-        break;
-      default:
-        break;
+      handleInputKey(key);
+    } else {
+      handleListKey(key);
     }
   });
 
   const help =
     focus === "input"
       ? "Enter add · Tab manage · Ctrl+P priority · Esc clear · Ctrl+C quit"
-      : "↑/↓ select · space done · 1-3 priority · d delete · a add · q quit";
+      : "↑/↓ move · space done · 1-3 priority · d delete · c clear done · a add · q quit";
 
   return (
     <box
@@ -274,7 +323,7 @@ export function App() {
           Task Manager
         </text>
         <text fg={colors.muted}>
-          A simple task list · {activeCount} open · {completedCount} done
+          {activeCount} open · {completedCount} done
         </text>
       </box>
 
@@ -305,7 +354,7 @@ export function App() {
           >
             {priorityMeta[priority].name}
           </text>
-          <text fg={colors.faint}> (press Ctrl+P to change)</text>
+          <text fg={colors.faint}> (Ctrl+P to cycle)</text>
         </box>
       </box>
 
@@ -332,9 +381,12 @@ export function App() {
         >
           {sortedTasks.length === 0 ? (
             <box flexDirection="column">
-              <text fg={colors.muted}>No tasks yet.</text>
+              <text fg={colors.muted}>Nothing here yet.</text>
               <text fg={colors.faint}>
                 Type a task above and press Enter to add it.
+              </text>
+              <text fg={colors.faint}>
+                Then press Tab to manage it, and Space to mark it done.
               </text>
             </box>
           ) : (
