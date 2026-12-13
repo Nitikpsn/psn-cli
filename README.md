@@ -1,18 +1,18 @@
 # psn-cli
 
-A keyboard-driven task manager for the terminal, built with OpenTUI, React,
-TypeScript, and Bun. Tasks are saved locally as JSON — no database or API
-required.
+A keyboard-driven productivity suite for the terminal, built with OpenTUI,
+React, TypeScript, and Bun. It opens on a home screen with three tools —
+tasks, a countdown timer, and a stopwatch — and saves everything locally.
 
 ## Features
 
-- Add and delete tasks
-- Mark tasks completed (and reopen them)
-- Clear all completed tasks at once
-- Set priorities: high, medium, low
-- Automatic sorting: open tasks first, then by priority
-- Local persistence with atomic JSON writes
-- Keyboard-first UI with a scrollable task list
+- Home screen with feature cards and live stats
+- Tasks with priorities, completion, and one-key clearing
+- Countdown timer with presets that keeps running on other pages
+- Stopwatch with laps that also keeps running in the background
+- Automatic local persistence with atomic JSON writes
+- Keyboard-first UI with a responsive card layout
+- No accounts, no network, no database
 
 ## Tech stack
 
@@ -40,26 +40,37 @@ bun start
 
 Use `bun dev` to run with file watching.
 
-## Your first task
+## The home screen
 
-1. Run `bun start`.
-2. Type a task in the **Add a task** box and press `Enter`.
-3. Press `Tab` to move to the list.
-4. Use the arrow keys to pick a task, then press `Space` to complete it.
+The app starts on **Home**. Each tool is a card showing a live summary: open
+and completed task counts, time left on the timer, or the running stopwatch.
 
-That is all you need to get started. The rest of the shortcuts are below.
+| Key                   | Action                        |
+| --------------------- | ----------------------------- |
+| `↑` / `↓` / `←` / `→` | Move between cards            |
+| `h` / `j` / `k` / `l` | Move between cards (vim keys) |
+| `Enter` / `Space`     | Open the selected tool        |
+| `1` / `2` / `3`       | Jump straight to a tool       |
+| `q`                   | Quit                          |
+| `Ctrl+C`              | Quit                          |
 
-## Keyboard shortcuts
+Clicking a card opens it too. On narrow terminals the cards stack and scroll
+to keep the selection visible.
+
+## Tasks
+
+Add tasks, set priorities, complete them, and clear finished work. Tasks are
+saved automatically after every change. Press `Esc` to go back home.
 
 ### While adding a task
 
-| Key           | Action                             |
-| ------------- | ---------------------------------- |
-| `Enter`       | Add the task                       |
-| `Tab`         | Switch to the task list            |
-| `Ctrl+P`      | Cycle priority for the next task   |
-| `Esc`         | Clear the draft, or focus the list |
-| `Ctrl+C`      | Quit                               |
+| Key      | Action                             |
+| -------- | ---------------------------------- |
+| `Enter`  | Add the task                       |
+| `Tab`    | Switch to the task list            |
+| `Ctrl+P` | Cycle priority for the next task   |
+| `Esc`    | Clear the draft, or go home        |
+| `Ctrl+C` | Quit                               |
 
 ### While managing tasks
 
@@ -72,10 +83,40 @@ That is all you need to get started. The rest of the shortcuts are below.
 | `d`             | Delete the selected task             |
 | `c`             | Clear all completed tasks            |
 | `a` / `i`       | Focus the new-task input             |
-| `Tab` / `Esc`   | Focus the new-task input             |
+| `Tab`           | Focus the new-task input             |
+| `Esc`           | Back to the home screen              |
 | `q`             | Quit                                 |
 
-Tasks are saved automatically after every change.
+## Timer
+
+Countdown timer with these presets: `1`, `3`, `5`, `10`, `15`, `25`, `45`,
+and `60` minutes. The timer keeps counting while you browse other pages, and
+the home card shows the time remaining.
+
+| Key             | Action                                  |
+| --------------- | --------------------------------------- |
+| `Enter`/`Space` | Start or pause                          |
+| `↑` / `↓`       | Previous / next preset                  |
+| `1`–`8`         | Pick a preset directly                  |
+| `-` / `+`       | Nudge the duration by one minute        |
+| `r`             | Reset to the selected duration          |
+| `Esc`           | Back to the home screen                 |
+| `q`             | Quit                                    |
+
+The duration can only be changed while the timer is paused or idle.
+
+## Stopwatch
+
+Counts up with centisecond precision and records lap splits. Like the timer,
+it keeps running when you leave the page.
+
+| Key             | Action                   |
+| --------------- | ------------------------ |
+| `Enter`/`Space` | Start or pause           |
+| `l`             | Record a lap             |
+| `r`             | Reset the stopwatch      |
+| `Esc`           | Back to the home screen  |
+| `q`             | Quit                     |
 
 ## Data storage
 
@@ -100,6 +141,8 @@ Set `PSN_CLI_TASKS_FILE` to use a different location:
 PSN_CLI_TASKS_FILE=/tmp/tasks.json bun start
 ```
 
+Timer and stopwatch state is in memory and resets when the app quits.
+
 ## Scripts
 
 ```bash
@@ -110,14 +153,26 @@ bun run typecheck
 ```
 
 ## Project structure
- 
-```
-src/            
-  index.tsx        app bootstrap and renderer lifecycle
-  App.tsx          task manager UI and keyboard handling
-  tasks.ts         task creation, sorting, and mutations
-  storage.ts       JSON load/save with atomic writes
-  types.ts         Task and Priority types
-  *.test.ts        Bun unit tests
-```
 
+```
+src/
+  index.tsx          app bootstrap and renderer lifecycle
+  App.tsx            page router, shared timer/stopwatch state, persistence
+  screens/
+    HomeScreen.tsx   feature cards and live stats
+    TasksScreen.tsx  task manager UI and keyboard handling
+    TimerScreen.tsx  countdown timer page
+    StopwatchScreen.tsx  stopwatch and laps page
+  components/
+    Layout.tsx       shared window chrome, header, and footer
+  hooks/
+    useTimer.ts      timer state machine
+    useStopwatch.ts  stopwatch state and laps
+    useTick.ts       interval-based repaint hook
+  time.ts            time formatting and timer presets
+  tasks.ts           task creation, sorting, and mutations
+  storage.ts         JSON load/save with atomic writes
+  theme.ts           shared colors
+  types.ts           Task, Priority, and ScreenId types
+  *.test.ts          Bun unit tests
+```
