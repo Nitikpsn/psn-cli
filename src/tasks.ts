@@ -1,12 +1,12 @@
 import { PRIORITIES, type Priority, type Task } from "./types.ts";
 
-export const PRIORITY_RANK: Record<Priority, number> = {
+export const priorityRank: Record<Priority, number> = {
   high: 0,
   medium: 1,
   low: 2,
 };
 
-export const PRIORITY_META: Record<
+export const priorityMeta: Record<
   Priority,
   { label: string; name: string; color: string }
 > = {
@@ -29,12 +29,11 @@ export function createTask(
   };
 }
 
-
-export function sortTasks(tasks: readonly Task[]): Task[] {
+export function sortTasks(tasks: Task[]): Task[] {
   return [...tasks].sort(
     (a, b) =>
       Number(a.completed) - Number(b.completed) ||
-      PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] ||
+      priorityRank[a.priority] - priorityRank[b.priority] ||
       a.createdAt.localeCompare(b.createdAt) ||
       a.id.localeCompare(b.id),
   );
@@ -46,18 +45,18 @@ export function nextPriority(current: Priority, step = 1): Priority {
   return PRIORITIES[nextIndex] ?? "medium";
 }
 
-export function toggleTask(tasks: readonly Task[], id: string): Task[] {
+export function toggleTask(tasks: Task[], id: string): Task[] {
   return tasks.map((task) =>
     task.id === id ? { ...task, completed: !task.completed } : task,
   );
 }
 
-export function deleteTask(tasks: readonly Task[], id: string): Task[] {
+export function deleteTask(tasks: Task[], id: string): Task[] {
   return tasks.filter((task) => task.id !== id);
 }
 
 export function setTaskPriority(
-  tasks: readonly Task[],
+  tasks: Task[],
   id: string,
   priority: Priority,
 ): Task[] {

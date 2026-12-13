@@ -7,7 +7,7 @@ import { useKeyboard, useRenderer } from "@opentui/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getTasksPath, loadTasks, saveTasks } from "./storage.ts";
 import {
-  PRIORITY_META,
+  priorityMeta,
   createTask,
   deleteTask,
   nextPriority,
@@ -17,9 +17,9 @@ import {
 } from "./tasks.ts";
 import type { Priority, Task } from "./types.ts";
 
-const TASKS_PATH = getTasksPath();
+const tasksPath = getTasksPath();
 
-const COLORS = {
+const colors = {
   accent: "#7aa2f7",
   border: "#334155",
   text: "#e2e8f0",
@@ -30,7 +30,7 @@ const COLORS = {
   success: "#4ade80",
 } as const;
 
-const PRIORITY_KEYS: Record<string, Priority> = {
+const priorityKeys: Record<string, Priority> = {
   "1": "high",
   "2": "medium",
   "3": "low",
@@ -52,20 +52,18 @@ export function App() {
   const listRef = useRef<ScrollBoxRenderable>(null);
   const hydrated = useRef(false);
 
-  const ordered = useMemo(() => sortTasks(tasks), [tasks]);
+  const sortedTasks = useMemo(() => sortTasks(tasks), [tasks]);
 
   const selectedIndex =
-    ordered.length === 0
+    sortedTasks.length === 0
       ? -1
-      : Math.max(
-          0,
-          ordered.findIndex((task) => task.id === selectedId),
-        );
-  const selectedTask = selectedIndex >= 0 ? ordered[selectedIndex] : undefined;
+      : Math.max(0, sortedTasks.findIndex((task) => task.id === selectedId));
+  const selectedTask = selectedIndex >= 0 ? sortedTasks[selectedIndex] : undefined;
 
   const completedCount = tasks.filter((task) => task.completed).length;
   const activeCount = tasks.length - completedCount;
 
+  // Skip the first save so a bad file is not overwritten on startup.
   useEffect(() => {
     if (!hydrated.current) {
       hydrated.current = true;
@@ -88,7 +86,7 @@ export function App() {
       align: "nearest",
       inset: 1,
     });
-  }, [ordered, selectedIndex, selectedTask]);
+  }, [sortedTasks, selectedIndex, selectedTask]);
 
   const quit = () => renderer.destroy();
 
@@ -107,13 +105,13 @@ export function App() {
   };
 
   const moveSelection = (delta: number) => {
-    if (ordered.length === 0) return;
+    if (sortedTasks.length === 0) return;
 
     const nextIndex = Math.max(
       0,
-      Math.min(ordered.length - 1, selectedIndex + delta),
+      Math.min(sortedTasks.length - 1, selectedIndex + delta),
     );
-    const next = ordered[nextIndex];
+    const next = sortedTasks[nextIndex];
     if (next) setSelectedId(next.id);
   };
 
@@ -131,7 +129,7 @@ export function App() {
   const deleteSelected = () => {
     if (!selectedTask) return;
 
-    const remaining = ordered.filter((task) => task.id !== selectedTask.id);
+    const remaining = sortedTasks.filter((task) => task.id !== selectedTask.id);
     const fallback =
       remaining[Math.min(selectedIndex, remaining.length - 1)] ??
       remaining[remaining.length - 1] ??
@@ -142,11 +140,11 @@ export function App() {
     setStatus(`Deleted "${selectedTask.title}"`);
   };
 
-  const applyPriority = (value: Priority) => {
+  const changePriority = (value: Priority) => {
     if (!selectedTask || selectedTask.priority === value) return;
 
     setTasks((current) => setTaskPriority(current, selectedTask.id, value));
-    setStatus(`${PRIORITY_META[value].label} priority · "${selectedTask.title}"`);
+    setStatus(`${priorityMeta[value].label} priority · "${selectedTask.title}"`);
   };
 
   useKeyboard((key) => {
@@ -179,15 +177,15 @@ export function App() {
           key.preventDefault();
           const next = nextPriority(priority);
           setPriority(next);
-          setStatus(`New task priority: ${PRIORITY_META[next].label}`);
+          setStatus(`New task priority: ${priorityMeta[next].label}`);
           return;
         }
 
-        const next = PRIORITY_KEYS[key.name];
+        const next = priorityKeys[key.name];
         if (next) {
           key.preventDefault();
           setPriority(next);
-          setStatus(`New task priority: ${PRIORITY_META[next].label}`);
+          setStatus(`New task priority: ${priorityMeta[next].label}`);
         }
       }
       return;
@@ -206,11 +204,11 @@ export function App() {
         break;
       case "home":
         key.preventDefault();
-        if (ordered[0]) setSelectedId(ordered[0].id);
+        if (sortedTasks[0]) setSelectedId(sortedTasks[0].id);
         break;
       case "end": {
         key.preventDefault();
-        const last = ordered[ordered.length - 1];
+        const last = sortedTasks[sortedTasks.length - 1];
         if (last) setSelectedId(last.id);
         break;
       }
@@ -226,14 +224,14 @@ export function App() {
         break;
       case "p":
         key.preventDefault();
-        if (selectedTask) applyPriority(nextPriority(selectedTask.priority));
+        if (selectedTask) changePriority(nextPriority(selectedTask.priority));
         break;
       case "1":
       case "2":
       case "3": {
         key.preventDefault();
-        const next = PRIORITY_KEYS[key.name];
-        if (next) applyPriority(next);
+        const next = priorityKeys[key.name];
+        if (next) changePriority(next);
         break;
       }
       case "a":
@@ -266,31 +264,29 @@ export function App() {
       flexGrow={1}
       border
       borderStyle="rounded"
-      borderColor={COLORS.border}
+      borderColor={colors.border}
       paddingX={2}
       paddingY={1}
       gap={1}
     >
-      {/* Header */}
       <box flexDirection="column" flexShrink={0}>
-        <text fg={COLORS.accent} attributes={TextAttributes.BOLD}>
+        <text fg={colors.accent} attributes={TextAttributes.BOLD}>
           Task Manager
         </text>
-        <text fg={COLORS.muted}>
+        <text fg={colors.muted}>
           A simple task list · {activeCount} open · {completedCount} done
         </text>
       </box>
 
-      {/* Add a task */}
       <box flexDirection="column" flexShrink={0}>
-        <text fg={COLORS.text} attributes={TextAttributes.BOLD}>
+        <text fg={colors.text} attributes={TextAttributes.BOLD}>
           Add a task
         </text>
         <box
           height={3}
           border
           borderStyle="rounded"
-          borderColor={focus === "input" ? COLORS.accent : COLORS.border}
+          borderColor={focus === "input" ? colors.accent : colors.border}
           paddingLeft={1}
           paddingRight={1}
         >
@@ -302,20 +298,19 @@ export function App() {
           />
         </box>
         <box flexDirection="row">
-          <text fg={COLORS.muted}>Priority: </text>
+          <text fg={colors.muted}>Priority: </text>
           <text
-            fg={PRIORITY_META[priority].color}
+            fg={priorityMeta[priority].color}
             attributes={TextAttributes.BOLD}
           >
-            {PRIORITY_META[priority].name}
+            {priorityMeta[priority].name}
           </text>
-          <text fg={COLORS.faint}> (press Ctrl+P to change)</text>
+          <text fg={colors.faint}> (press Ctrl+P to change)</text>
         </box>
       </box>
 
-      {/* Task list */}
       <box flexDirection="column" flexGrow={1} flexShrink={1}>
-        <text fg={COLORS.text} attributes={TextAttributes.BOLD} flexShrink={0}>
+        <text fg={colors.text} attributes={TextAttributes.BOLD} flexShrink={0}>
           Your tasks ({tasks.length})
         </text>
         <scrollbox
@@ -330,22 +325,22 @@ export function App() {
           verticalScrollbarOptions={{
             showArrows: false,
             trackOptions: {
-              foregroundColor: COLORS.faint,
-              backgroundColor: COLORS.selected,
+              foregroundColor: colors.faint,
+              backgroundColor: colors.selected,
             },
           }}
         >
-          {ordered.length === 0 ? (
+          {sortedTasks.length === 0 ? (
             <box flexDirection="column">
-              <text fg={COLORS.muted}>No tasks yet.</text>
-              <text fg={COLORS.faint}>
+              <text fg={colors.muted}>No tasks yet.</text>
+              <text fg={colors.faint}>
                 Type a task above and press Enter to add it.
               </text>
             </box>
           ) : (
-            ordered.map((task, index) => {
+            sortedTasks.map((task, index) => {
               const isSelected = index === selectedIndex;
-              const meta = PRIORITY_META[task.priority];
+              const meta = priorityMeta[task.priority];
 
               return (
                 <box
@@ -354,7 +349,7 @@ export function App() {
                   flexDirection="row"
                   height={1}
                   flexShrink={0}
-                  backgroundColor={isSelected ? COLORS.selected : undefined}
+                  backgroundColor={isSelected ? colors.selected : undefined}
                   paddingLeft={1}
                   paddingRight={1}
                   onMouseDown={() => {
@@ -362,10 +357,10 @@ export function App() {
                     setFocus("list");
                   }}
                 >
-                  <text fg={isSelected ? COLORS.accent : COLORS.faint}>
+                  <text fg={isSelected ? colors.accent : colors.faint}>
                     {isSelected ? "▸ " : "  "}
                   </text>
-                  <text fg={task.completed ? COLORS.success : COLORS.muted}>
+                  <text fg={task.completed ? colors.success : colors.muted}>
                     {task.completed ? "[x] " : "[ ] "}
                   </text>
                   <text fg={meta.color} attributes={TextAttributes.BOLD}>
@@ -373,7 +368,7 @@ export function App() {
                   </text>
                   <text
                     flexGrow={1}
-                    fg={task.completed ? COLORS.muted : COLORS.text}
+                    fg={task.completed ? colors.muted : colors.text}
                     attributes={
                       task.completed
                         ? TextAttributes.STRIKETHROUGH | TextAttributes.DIM
@@ -391,17 +386,16 @@ export function App() {
         </scrollbox>
       </box>
 
-      {/* Help */}
       <box flexDirection="column" height={2} flexShrink={0}>
-        <text fg={COLORS.faint} wrapMode="none" truncate>
+        <text fg={colors.faint} wrapMode="none" truncate>
           {`Keys: ${help}`}
         </text>
         <text
-          fg={storageError ? COLORS.danger : COLORS.faint}
+          fg={storageError ? colors.danger : colors.faint}
           wrapMode="none"
           truncate
         >
-          {storageError ?? status ?? `Saved automatically to ${TASKS_PATH}`}
+          {storageError ?? status ?? `Saved automatically to ${tasksPath}`}
         </text>
       </box>
     </box>
