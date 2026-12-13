@@ -8,6 +8,7 @@ required.
 
 - Add and delete tasks
 - Mark tasks completed (and reopen them)
+- Clear all completed tasks at once
 - Set priorities: high, medium, low
 - Automatic sorting: open tasks first, then by priority
 - Local persistence with atomic JSON writes
@@ -39,6 +40,15 @@ bun start
 
 Use `bun dev` to run with file watching.
 
+## Your first task
+
+1. Run `bun start`.
+2. Type a task in the **Add a task** box and press `Enter`.
+3. Press `Tab` to move to the list.
+4. Use the arrow keys to pick a task, then press `Space` to complete it.
+
+That is all you need to get started. The rest of the shortcuts are below.
+
 ## Keyboard shortcuts
 
 ### While adding a task
@@ -60,6 +70,7 @@ Use `bun dev` to run with file watching.
 | `1` / `2` / `3` | Set high / medium / low priority     |
 | `p`             | Cycle priority                       |
 | `d`             | Delete the selected task             |
+| `c`             | Clear all completed tasks            |
 | `a` / `i`       | Focus the new-task input             |
 | `Tab` / `Esc`   | Focus the new-task input             |
 | `q`             | Quit                                 |
@@ -99,9 +110,9 @@ bun run typecheck
 ```
 
 ## Project structure
-
+ 
 ```
-src/
+src/            
   index.tsx        app bootstrap and renderer lifecycle
   App.tsx          task manager UI and keyboard handling
   tasks.ts         task creation, sorting, and mutations
@@ -109,3 +120,4 @@ src/
   types.ts         Task and Priority types
   *.test.ts        Bun unit tests
 ```
+

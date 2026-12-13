@@ -55,6 +55,11 @@ export function deleteTask(tasks: Task[], id: string): Task[] {
   return tasks.filter((task) => task.id !== id);
 }
 
+// Remove every completed task and keep the ones that are still open.
+export function clearCompleted(tasks: Task[]): Task[] {
+  return tasks.filter((task) => !task.completed);
+}
+
 export function setTaskPriority(
   tasks: Task[],
   id: string,
