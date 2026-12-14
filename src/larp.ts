@@ -1,22 +1,60 @@
-// A fake trading desk: everything here is simulated, but the math and the
-// charts are real so the dashboard looks convincing.
+// the fake linux desktop behind the larp page. none of this is real lol.
 
-export interface Candle {
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number;
+export interface Process {
+  pid: number;
+  name: string;
+  cpu: number;
+  mem: number;
 }
 
-export interface Market {
+export interface System {
   seed: number;
-  candles: Candle[];
+  uptime: number;
+  cores: number[];
+  memUsed: number;
+  diskUsed: number;
+  net: number[];
+  procs: Process[];
+  log: string[];
 }
 
-export const LARP_SYMBOL = "PSN";
+export const KERNEL = "6.12.4-arch1-1";
+export const CPU_NAME = "AMD Ryzen 5 5600X (6) @ 4.65GHz";
+export const GPU_NAME = "AMD Radeon RX 6700 XT";
+export const MEM_TOTAL = 16;
+export const DISK_TOTAL = 512;
+export const CORE_COUNT = 6;
 
-const SPARK_BLOCKS = "▁▂▃▄▅▆▇█";
+// names stolen from my actual htop
+const PROCS: Array<[string, number, number]> = [
+  ["hyprland", 7, 2.1],
+  ["kitty", 3, 0.9],
+  ["firefox", 18, 6.4],
+  ["code", 12, 4.2],
+  ["discord", 6, 2.7],
+  ["spotify", 4, 1.4],
+  ["waybar", 1, 0.3],
+  ["pipewire", 1, 0.5],
+  ["steam", 9, 3.1],
+  ["mpv", 6, 1.8],
+  ["node", 4, 1.1],
+  ["python3", 2, 0.8],
+];
+
+const LOG_LINES = [
+  "wlan0: link up (3c:37:86:1f:aa:02)",
+  "iwlwifi: microcode SW error, restarting",
+  "amdgpu: ring gfx timeout, soft recovered",
+  "usb 1-2: new device (xhci_hcd)",
+  "EXT4-fs (nvme0n1p2): mounted rw",
+  "systemd[1]: Started Network Manager.",
+  "hyprland: monitor HDMI-A-1 added",
+  "pipewire: sample rate -> 48000 Hz",
+  "bluetooth: hci0 firmware loaded",
+  "nvidia: module verification failed (taint)",
+  "kcache: cachefilesd started (100 files)",
+  "audit: apparmor DENIED (firefox)",
+];
 
 export function mulberry32(seed: number): () => number {
   let state = seed >>> 0;
@@ -30,63 +68,105 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-function mixSeed(...parts: number[]): number {
-  let hash = 2166136261;
-
-  for (const part of parts) {
-    hash ^= part;
-    hash = Math.imul(hash, 16777619);
-  }
-
-  return hash >>> 0;
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }
 
-function nextCandle(prevClose: number, random: () => number): Candle {
-  const drift = 0.0002 + (random() - 0.5) * 0.009;
-  const open = prevClose;
-  const close = Math.max(1, open * (1 + drift));
-  const spread = Math.abs(close - open) + open * (0.0012 + random() * 0.0035);
-  const high = Math.max(open, close) + spread * random();
-  const low = Math.max(1, Math.min(open, close) - spread * random());
-  const volume = Math.round(
-    600 + random() * 3800 + Math.abs(close - open) * 42000,
-  );
-
-  return { open, high, low, close, volume };
+function pick(list: string[], random: () => number): string {
+  return list[Math.floor(random() * list.length)] ?? list[0] ?? "";
 }
 
-export function createMarket(seed = 20261214, length = 96): Market {
+function logLine(random: () => number, uptime: number): string {
+  const stamp = uptime.toFixed(2).padStart(9, " ");
+  return `[${stamp}] ${pick(LOG_LINES, random)}`;
+}
+
+export function createSystem(seed = Date.now() % 1_000_000): System {
   const random = mulberry32(seed);
-  const candles: Candle[] = [];
-  let close = 128.4;
+  const now = 3 * 86400 + random() * 4 * 86400;
 
-  for (let index = 0; index < length; index += 1) {
-    const candle = nextCandle(close, random);
-    candles.push(candle);
-    close = candle.close;
-  }
-
-  return { seed, candles };
+  return {
+    seed,
+    uptime: Math.floor(now),
+    cores: Array.from({ length: CORE_COUNT }, () => 8 + random() * 70),
+    memUsed: 5 + random() * 5,
+    diskUsed: 180 + random() * 140,
+    net: Array.from({ length: 48 }, () => random() * 900),
+    procs: PROCS.map(([name, cpu, mem], index) => ({
+      pid: 300 + index * 137 + Math.floor(random() * 90),
+      name,
+      cpu: cpu + (random() - 0.5) * 4,
+      mem: mem + (random() - 0.5) * 0.6,
+    })),
+    log: Array.from({ length: 14 }, (_, index) =>
+      logLine(random, now - (14 - index) * 6),
+    ),
+  };
 }
 
-// Roll the window forward one candle, keeping the series length stable.
-export function stepMarket(
-  market: Market,
-  random: () => number = Math.random,
-): Market {
-  const last = market.candles[market.candles.length - 1];
+// one tick = 1.5 fake seconds
+export function tickSystem(system: System, random = Math.random): System {
+  const cores = system.cores.map((core) =>
+    clamp(core + (random() - 0.5) * 18, 2, 100),
+  );
+  const lastNet = system.net[system.net.length - 1] ?? 100;
+  const net = [
+    ...system.net.slice(1),
+    clamp(lastNet + (random() - 0.5) * 260, 0, 1200),
+  ];
+  const procs = system.procs.map((proc) => ({
+    ...proc,
+    cpu: clamp(proc.cpu + (random() - 0.5) * 5, 0, 99),
+    mem: clamp(proc.mem + (random() - 0.5) * 0.3, 0.1, 12),
+  }));
+  const uptime = system.uptime + 1.5;
+  const log =
+    random() < 0.3
+      ? [...system.log.slice(1), logLine(random, uptime)]
+      : system.log;
 
-  if (!last) return market;
-
-  const candle = nextCandle(last.close, random);
-  return { ...market, candles: [...market.candles.slice(1), candle] };
+  return {
+    ...system,
+    uptime,
+    cores,
+    net,
+    procs,
+    log,
+    memUsed: clamp(system.memUsed + (random() - 0.5) * 0.4, 2, 15),
+  };
 }
 
-export function candleCloses(candles: Candle[]): number[] {
-  return candles.map((candle) => candle.close);
+export function cpuUsage(system: System): number {
+  const total = system.cores.reduce((sum, core) => sum + core, 0);
+  return total / (system.cores.length || 1);
+}
+
+export function memUsage(system: System): number {
+  return (system.memUsed / MEM_TOTAL) * 100;
+}
+
+export function diskUsage(system: System): number {
+  return (system.diskUsed / DISK_TOTAL) * 100;
+}
+
+export function formatUptime(seconds: number): string {
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor((seconds % 86400) / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+
+  if (days > 0) return `${days}d ${hours}h ${mins}m`;
+  if (hours > 0) return `${hours}h ${mins}m`;
+  return `${mins}m`;
+}
+
+// ██████░░░░ style bar
+export function makeBar(percent: number, width: number): string {
+  const filled = Math.round((clamp(percent, 0, 100) / 100) * width);
+  return "█".repeat(filled) + "░".repeat(Math.max(0, width - filled));
 }
 
 export function sparkline(values: number[], width: number): string {
+  const blocks = "▁▂▃▄▅▆▇█";
   const slice = values.slice(-Math.max(1, width));
 
   if (slice.length === 0) return "";
@@ -97,228 +177,41 @@ export function sparkline(values: number[], width: number): string {
 
   return slice
     .map((value) => {
-      const level = Math.round(((value - min) / range) * (SPARK_BLOCKS.length - 1));
-      return SPARK_BLOCKS[Math.max(0, Math.min(SPARK_BLOCKS.length - 1, level))];
+      const level = Math.round(((value - min) / range) * (blocks.length - 1));
+      return blocks[clamp(level, 0, blocks.length - 1)];
     })
     .join("");
 }
 
-// Render candlesticks into a fixed grid of text rows. One column per candle,
-// wicks as │ and bodies as █, doji as ─.
-export function candleChart(
-  candles: Candle[],
-  width: number,
-  height: number,
-): string[] {
-  const rows = Array.from({ length: Math.max(1, height) }, () =>
-    Array.from({ length: Math.max(1, width) }, () => " "),
-  );
-  const rowCount = rows.length;
-  const slice = candles.slice(-Math.max(1, width));
-
-  if (slice.length === 0) return rows.map((row) => row.join(""));
-
-  const high = Math.max(...slice.map((candle) => candle.high));
-  const low = Math.min(...slice.map((candle) => candle.low));
-  const range = high - low || 1;
-
-  const yOf = (value: number) =>
-    Math.max(
-      0,
-      Math.min(rowCount - 1, Math.round(((high - value) / range) * (rowCount - 1))),
-    );
-
-  slice.forEach((candle, x) => {
-    const row = rows[0];
-    if (!row) return;
-
-    const top = yOf(Math.max(candle.open, candle.close));
-    const bottom = yOf(Math.min(candle.open, candle.close));
-
-    for (let y = yOf(candle.high); y <= yOf(candle.low); y += 1) {
-      const line = rows[y];
-      if (line) line[x] = "│";
-    }
-
-    for (let y = top; y <= bottom; y += 1) {
-      const line = rows[y];
-      if (line) line[x] = "█";
-    }
-
-    if (top === bottom) {
-      const line = rows[top];
-      if (line) line[x] = "─";
-    }
-  });
-
-  return rows.map((row) => row.join(""));
+export function topProcs(system: System, count: number): Process[] {
+  return [...system.procs].sort((a, b) => b.cpu - a.cpu).slice(0, count);
 }
 
-export function volumeBars(candles: Candle[], width: number): string {
-  const slice = candles.slice(-Math.max(1, width));
-
-  if (slice.length === 0) return "";
-
-  const max = Math.max(...slice.map((candle) => candle.volume)) || 1;
-
-  return slice
-    .map((candle) => {
-      const level = Math.min(
-        SPARK_BLOCKS.length - 1,
-        Math.floor((candle.volume / max) * (SPARK_BLOCKS.length - 1)),
-      );
-      return SPARK_BLOCKS[level] ?? SPARK_BLOCKS[0];
-    })
-    .join("");
+export function neofetchLines(system: System): Array<[string, string]> {
+  return [
+    ["user@arch", ""],
+    ["OS", "Arch Linux x86_64"],
+    ["Kernel", KERNEL],
+    ["WM", "Hyprland (wayland)"],
+    ["Shell", "zsh 5.9"],
+    ["Terminal", "kitty 0.37.0"],
+    ["CPU", CPU_NAME],
+    ["GPU", GPU_NAME],
+    ["Memory", `${system.memUsed.toFixed(1)}G / ${MEM_TOTAL}G`],
+    ["Disk", `${Math.round(system.diskUsed)}G / ${DISK_TOTAL}G`],
+    ["Packages", "1337 (pacman), 42 (aur)"],
+    ["Uptime", formatUptime(system.uptime)],
+    ["Theme", "monochrome, obviously"],
+  ];
 }
 
-export interface MarketStats {
-  last: number;
-  change: number;
-  changePct: number;
-  high: number;
-  low: number;
-  drawdownPct: number;
-  volume: number;
-  sharpe: number;
-  spark: string;
-}
-
-export function marketStats(market: Market, sparkWidth = 42): MarketStats {
-  const candles = market.candles;
-  const first = candles[0];
-  const last = candles[candles.length - 1];
-
-  if (!first || !last) {
-    return {
-      last: 0,
-      change: 0,
-      changePct: 0,
-      high: 0,
-      low: 0,
-      drawdownPct: 0,
-      volume: 0,
-      sharpe: 0,
-      spark: "",
-    };
-  }
-
-  const change = last.close - first.close;
-  const changePct = first.close === 0 ? 0 : (change / first.close) * 100;
-
-  let peak = -Infinity;
-  let drawdownPct = 0;
-  let high = -Infinity;
-  let low = Infinity;
-  let volume = 0;
-
-  for (const candle of candles) {
-    peak = Math.max(peak, candle.close);
-    drawdownPct = Math.min(drawdownPct, (candle.close / peak - 1) * 100);
-    high = Math.max(high, candle.high);
-    low = Math.min(low, candle.low);
-    volume += candle.volume;
-  }
-
-  const returns = candles
-    .slice(1)
-    .map((candle, index) =>
-      candles[index] ? candle.close / candles[index]!.close - 1 : 0,
-    );
-  const mean = returns.reduce((sum, value) => sum + value, 0) / (returns.length || 1);
-  const variance =
-    returns.reduce((sum, value) => sum + (value - mean) ** 2, 0) /
-    (returns.length || 1);
-  const volatility = Math.sqrt(variance);
-  const sharpe = volatility === 0 ? 0 : (mean / volatility) * Math.sqrt(252);
-
-  return {
-    last: last.close,
-    change,
-    changePct,
-    high,
-    low,
-    drawdownPct,
-    volume,
-    sharpe,
-    spark: sparkline(candleCloses(candles), sparkWidth),
-  };
-}
-
-export function formatPrice(value: number): string {
-  return value.toFixed(2);
-}
-
-export function formatPct(value: number): string {
-  const sign = value > 0 ? "+" : value < 0 ? "-" : "";
-  return `${sign}${Math.abs(value).toFixed(2)}%`;
-}
-
-export function formatCompact(value: number): string {
-  if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(2)}B`;
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
-  return String(Math.round(value));
-}
-
-const TICKERS = [
-  "NVDA",
-  "AAPL",
-  "MSFT",
-  "TSLA",
-  "AMD",
-  "META",
-  "GOOGL",
-  "AMZN",
-  "BTC",
-  "ETH",
-  "SPX",
-  "QQQ",
-] as const;
-
-export interface TickerMove {
-  symbol: string;
-  pct: number;
-}
-
-export function tickerMoves(market: Market): TickerMove[] {
-  return TICKERS.map((symbol, index) => {
-    const random = mulberry32(
-      mixSeed(market.seed, market.candles.length, index + 1),
-    );
-    return { symbol, pct: (random() - 0.45) * 5.2 };
-  });
-}
-
-export interface Trade {
-  time: string;
-  price: number;
-  size: number;
-  side: "BUY" | "SELL";
-}
-
-export function recentTrades(
-  market: Market,
-  count = 8,
-  now = Date.now(),
-): Trade[] {
-  const candles = market.candles.slice(-count);
-
-  return candles
-    .map((candle, index) => {
-      const random = mulberry32(mixSeed(market.seed, Math.round(candle.close * 100)));
-      const jitter = (random() - 0.5) * candle.close * 0.0016;
-      const age = (candles.length - index) * 7000;
-      const stamp = new Date(now - age);
-
-      return {
-        time: `${String(stamp.getHours()).padStart(2, "0")}:${String(
-          stamp.getMinutes(),
-        ).padStart(2, "0")}:${String(stamp.getSeconds()).padStart(2, "0")}`,
-        price: candle.close + jitter,
-        size: Math.max(1, Math.round(candle.volume / (60 + random() * 140))),
-        side: candle.close >= candle.open ? "BUY" : "SELL",
-      } satisfies Trade;
-    })
-    .reverse();
-}
+// little tux, hand-copied from some forum in 2009
+export const TUX = [
+  "        .--.",
+  "       |o_o |",
+  "       |:_/ |",
+  "      //   \\ \\",
+  "     (|     | )",
+  "    /'\\_   _/`\\",
+  "    \\___)=(___/",
+];
