@@ -1,12 +1,11 @@
-
 export const colors = {
   accent: "#ffffff",
-  accentSoft: "#bdbdbd",
-  border: "#3a3a3a",
-  text: "#e0e0e0",
+  accentSoft: "#c8c8c8",
+  border: "#303030",
+  text: "#dcdcdc",
   muted: "#9a9a9a",
-  faint: "#6b6b6b",
-  selected: "#262626",
+  faint: "#686868",
+  selected: "#1d1d1d",
   danger: "#ffffff",
   warning: "#bdbdbd",
   success: "#d6d6d6",

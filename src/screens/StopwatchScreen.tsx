@@ -17,23 +17,23 @@ export function StopwatchScreen({
   onHome,
   onQuit,
 }: StopwatchScreenProps) {
-  const { width } = useTerminalDimensions();
+  const { width, height } = useTerminalDimensions();
   const [notice, setNotice] = useState<string | null>(null);
 
   const { elapsedMs, laps, running } = stopwatch;
   const started = elapsedMs > 0;
-  const statusText = running ? "Running" : started ? "Paused" : "Ready";
-  const statusColor = running
-    ? colors.accent
-    : started
-      ? colors.warning
-      : colors.muted;
+  const statusText = running ? "running" : started ? "paused" : "ready";
+
+  const clock = formatStopwatch(elapsedMs);
+  const available = width - 12;
+  const font =
+    height >= 16 && clock.length * 10 <= available ? "block" : null;
 
   const defaultMessage = running
     ? "l records a lap · keeps running elsewhere."
     : started
-      ? "Enter resumes · r resets."
-      : "Enter starts · l laps · r resets.";
+      ? "enter resumes · r resets."
+      : "enter starts · l laps · r resets.";
 
   useKeyboard((key) => {
     if (key.ctrl && key.name === "c") {
@@ -51,25 +51,25 @@ export function StopwatchScreen({
     if (key.name === "return" || key.name === "space") {
       key.preventDefault();
       stopwatch.toggle();
-      setNotice(running ? "Stopwatch paused" : "Stopwatch started");
+      setNotice(running ? "stopwatch paused" : "stopwatch started");
       return;
     }
 
     if (key.name === "l") {
       key.preventDefault();
       if (!running) {
-        setNotice("Start the stopwatch to record laps");
+        setNotice("start the stopwatch to record laps");
         return;
       }
       stopwatch.lap();
-      setNotice(`Lap ${laps.length + 1} recorded`);
+      setNotice(`lap ${laps.length + 1} recorded`);
       return;
     }
 
     if (key.name === "r") {
       key.preventDefault();
       stopwatch.reset();
-      setNotice("Stopwatch reset");
+      setNotice("stopwatch reset");
       return;
     }
 
@@ -81,12 +81,12 @@ export function StopwatchScreen({
 
   return (
     <Layout
-      title="Stopwatch"
-      subtitle={statusText.toLowerCase()}
+      title="stopwatch"
+      subtitle={statusText}
       hints={
         width >= 90
-          ? "Enter start/pause · l lap · r reset · Esc back · q quit"
-          : "Enter run/pause · l lap · r reset · Esc back"
+          ? "enter start/pause · l lap · r reset · esc back · q quit"
+          : "enter · l lap · r reset · esc"
       }
       message={notice ?? defaultMessage}
       tone={notice ? "accent" : "muted"}
@@ -96,20 +96,35 @@ export function StopwatchScreen({
           flexDirection="column"
           alignItems="center"
           flexShrink={0}
-          gap={0}
+          paddingY={1}
         >
-          <text fg={statusColor} attributes={TextAttributes.BOLD}>
-            {statusText.toUpperCase()}
-          </text>
-          <text fg={colors.text} attributes={TextAttributes.BOLD}>
-            {formatStopwatch(elapsedMs)}
-          </text>
+          {font ? (
+            <ascii-font text={clock} font={font} color={colors.text} />
+          ) : (
+            <text fg={colors.text} attributes={TextAttributes.BOLD}>
+              {clock}
+            </text>
+          )}
         </box>
 
         <box flexDirection="column" flexGrow={1} minHeight={0}>
-          <text fg={colors.text} attributes={TextAttributes.BOLD} flexShrink={0}>
-            {`Laps (${laps.length})`}
-          </text>
+          <box
+            flexDirection="row"
+            justifyContent="space-between"
+            flexShrink={0}
+            paddingX={1}
+            paddingBottom={1}
+            border={["bottom"]}
+            borderColor={colors.border}
+          >
+            <text fg={colors.faint}>laps</text>
+            <text fg={colors.faint}>
+              {laps.length === 0
+                ? "none"
+                : `${laps.length} recorded`}
+            </text>
+          </box>
+
           <scrollbox
             flexGrow={1}
             focusable={false}
@@ -122,17 +137,17 @@ export function StopwatchScreen({
           >
             {laps.length === 0 ? (
               <box flexDirection="column">
-                <text fg={colors.muted}>No laps recorded yet.</text>
+                <text fg={colors.muted}>no laps yet.</text>
                 <text fg={colors.faint}>
-                  Start the stopwatch, then press l to capture a split.
+                  start it, then press l to capture a split.
                 </text>
               </box>
             ) : (
               <box flexDirection="column">
                 <box flexDirection="row" height={1} flexShrink={0}>
-                  <text fg={colors.faint}>{"  # "}</text>
-                  <text fg={colors.faint}>{"SPLIT".padEnd(13)}</text>
-                  <text fg={colors.faint}>TOTAL</text>
+                  <text fg={colors.faint}>{"  #  "}</text>
+                  <text fg={colors.faint}>{"split".padEnd(13)}</text>
+                  <text fg={colors.faint}>total</text>
                 </box>
                 {laps.map((lap) => {
                   const isLatest = lap.index === laps.length;
@@ -144,11 +159,17 @@ export function StopwatchScreen({
                       height={1}
                       flexShrink={0}
                     >
-                      <text fg={isLatest ? colors.accent : colors.muted}>
+                      <text
+                        flexShrink={0}
+                        fg={isLatest ? colors.accent : colors.muted}
+                      >
                         {String(lap.index).padStart(3, " ")}
+                        {"  "}
                       </text>
-                      <text fg={colors.faint}> </text>
-                      <text fg={isLatest ? colors.text : colors.muted}>
+                      <text
+                        flexShrink={0}
+                        fg={isLatest ? colors.text : colors.muted}
+                      >
                         {formatStopwatch(lap.splitMs).padEnd(13)}
                       </text>
                       <text fg={isLatest ? colors.accent : colors.faint}>

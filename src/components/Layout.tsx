@@ -20,8 +20,8 @@ interface LayoutProps {
   children: ReactNode;
 }
 
-// Shared window chrome: breadcrumb header, page body, and a two-line footer
-// with keyboard hints plus a status message.
+// Bare window chrome: a breadcrumb, a rule, the page, and a quiet footer.
+// No outer frame, so the terminal itself is the window.
 export function Layout({
   title,
   subtitle,
@@ -31,51 +31,52 @@ export function Layout({
   children,
 }: LayoutProps) {
   return (
-    <box
-      flexDirection="column"
-      flexGrow={1}
-      border
-      borderStyle="rounded"
-      borderColor={colors.border}
-      paddingX={2}
-      paddingY={1}
-      gap={1}
-    >
+    <box flexDirection="column" flexGrow={1} paddingX={2} paddingY={1}>
       <box
         flexDirection="row"
         flexShrink={0}
         justifyContent="space-between"
-        gap={1}
+        alignItems="center"
+        gap={2}
+        paddingBottom={1}
+        border={["bottom"]}
+        borderColor={colors.border}
       >
-        <box flexDirection="row" flexShrink={1}>
+        <box flexDirection="row" gap={1} flexShrink={1}>
           <text fg={colors.accent} attributes={TextAttributes.BOLD}>
-            psn-cli
+            psn
           </text>
-          <text fg={colors.faint}>{"  ›  "}</text>
+          <text fg={colors.faint}>/</text>
           <text fg={colors.text} attributes={TextAttributes.BOLD}>
-            {title}
+            {title.toLowerCase()}
           </text>
         </box>
         {subtitle ? (
-          <text fg={colors.muted} wrapMode="none" truncate>
-            {subtitle}
+          <text fg={colors.faint} wrapMode="none" truncate>
+            {subtitle.toLowerCase()}
           </text>
         ) : null}
       </box>
 
-      <box flexDirection="column" flexGrow={1} minHeight={0}>
+      <box flexDirection="column" flexGrow={1} minHeight={0} paddingTop={1}>
         {children}
       </box>
 
-      <box flexDirection="column" height={message ? 2 : 1} flexShrink={0}>
-        <text fg={colors.faint} wrapMode="none" truncate>
-          {hints}
-        </text>
+      <box
+        flexDirection="column"
+        flexShrink={0}
+        paddingTop={1}
+        border={["top"]}
+        borderColor={colors.border}
+      >
         {message ? (
           <text fg={toneColor[tone]} wrapMode="none" truncate>
             {message}
           </text>
         ) : null}
+        <text fg={colors.faint} wrapMode="none" truncate>
+          {hints}
+        </text>
       </box>
     </box>
   );
