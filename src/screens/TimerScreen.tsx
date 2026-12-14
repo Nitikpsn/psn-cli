@@ -7,7 +7,6 @@ import { colors } from "../theme.ts";
 import {
   clamp,
   formatCountdown,
-  formatMinutes,
   presetLabel,
   TIMER_PRESETS,
 } from "../time.ts";
@@ -19,7 +18,7 @@ interface TimerScreenProps {
 }
 
 export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
-  const { width } = useTerminalDimensions();
+  const { width, height } = useTerminalDimensions();
   const [notice, setNotice] = useState<string | null>(null);
 
   const totalMs = timer.durationSec * 1000;
@@ -46,19 +45,23 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
         ? "Paused"
         : "Ready";
 
-  const statusColor = timer.finished
+  const clock = formatCountdown(timer.remainingMs);
+  const clockColor = timer.finished
     ? colors.success
     : timer.running
       ? colors.accent
       : paused
         ? colors.warning
-        : colors.muted;
+        : colors.text;
 
-  const defaultMessage = timer.finished
-    ? "Time's up! Enter again or r to reset."
-    : timer.running
-      ? "Still counting while you browse other pages."
-      : "Pick a preset, then press Enter to start.";
+  // Pick the fattest ASCII clock that still fits the terminal.
+  const available = width - 10;
+  const font =
+    height >= 16 && clock.length * 10 <= available
+      ? "block"
+      : height >= 13 && clock.length * 6 <= available
+        ? "slick"
+        : null;
 
   const changePreset = (direction: 1 | -1) => {
     if (timer.running) {
@@ -166,7 +169,7 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
           ? "Enter start/pause · ↑/↓ preset · 1-8 pick · -/+ min · r reset · Esc back · q quit"
           : "Enter run/pause · 1-8 · r reset · Esc back"
       }
-      message={notice ?? defaultMessage}
+      message={notice}
       tone={timer.finished ? "success" : notice ? "accent" : "muted"}
     >
       <box
@@ -176,19 +179,15 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
         justifyContent="center"
         gap={1}
       >
-        <text fg={statusColor} attributes={TextAttributes.BOLD}>
-          {statusText.toUpperCase()}
-        </text>
-        <text fg={colors.text} attributes={TextAttributes.BOLD}>
-          {formatCountdown(timer.remainingMs)}
-        </text>
+        {font ? (
+          <ascii-font text={clock} font={font} color={clockColor} />
+        ) : (
+          <text fg={clockColor} attributes={TextAttributes.BOLD}>
+            {clock}
+          </text>
+        )}
         <text fg={barColor} wrapMode="none">
           {`${"█".repeat(filled)}${"░".repeat(barWidth - filled)}`}
-        </text>
-        <text fg={colors.muted}>
-          {`${Math.round(clamp(ratio, 0, 1) * 100)}% left of ${formatMinutes(
-            timer.durationSec,
-          )}`}
         </text>
 
         <box
@@ -205,7 +204,7 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
               <text
                 key={minutes}
                 fg={selected ? colors.accent : colors.faint}
-                attributes={  
+                attributes={
                   selected ? TextAttributes.BOLD : TextAttributes.NONE
                 }
               >
@@ -215,8 +214,7 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
           })}
         </box>
       </box>
-    </Layout>                                    
+    </Layout>
   );
 }
-
 

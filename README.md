@@ -10,6 +10,7 @@ tasks, a countdown timer, and a stopwatch — and saves everything locally.
 - Tasks with priorities, completion, and one-key clearing
 - Countdown timer with presets that keeps running on other pages
 - Stopwatch with laps that also keeps running in the background
+- LARP desktop with fake neofetch, btop bars, htop processes, and dmesg logs
 - Automatic local persistence with atomic JSON writes
 - Keyboard-first UI with a responsive card layout
 - No accounts, no network, no database
@@ -42,20 +43,22 @@ Use `bun dev` to run with file watching.
 
 ## The home screen
 
-The app starts on **Home**. Each tool is a card showing a live summary: open
-and completed task counts, time left on the timer, or the running stopwatch.
+The app starts on **Home**, a 2×2 grid of cards: Tasks, Timer, Stopwatch,
+and LARP. Each card shows its live state — task counts, remaining time, elapsed
+time, or whether LARP is running — so activity stays visible while the tools
+are open in the background.
 
 | Key                   | Action                        |
 | --------------------- | ----------------------------- |
 | `↑` / `↓` / `←` / `→` | Move between cards            |
 | `h` / `j` / `k` / `l` | Move between cards (vim keys) |
 | `Enter` / `Space`     | Open the selected tool        |
-| `1` / `2` / `3`       | Jump straight to a tool       |
+| `1` / `2` / `3` / `4` | Jump straight to a tool       |
 | `q`                   | Quit                          |
 | `Ctrl+C`              | Quit                          |
 
-Clicking a card opens it too. On narrow terminals the cards stack and scroll
-to keep the selection visible.
+Clicking a card opens it too. Below 52 columns the cards stack into one
+column.
 
 ## Tasks
 
@@ -118,6 +121,19 @@ it keeps running when you leave the page.
 | `Esc`           | Back to the home screen  |
 | `q`             | Quit                     |
 
+## LARP
+
+A fake Arch desktop for posting screenshots. There is no real system behind
+it: a random walk drives CPU cores, memory, disk, network, the htop process
+list, and the dmesg feed. Nothing is saved, and no real machine is harmed.
+
+| Key             | Action                       |
+| --------------- | ---------------------------- |
+| `Enter`/`Space` | Pause or resume the updates  |
+| `r`             | Reroll with a fresh system   |
+| `Esc`           | Back to the home screen      |
+| `q`             | Quit                         |
+
 ## Data storage
 
 Tasks live in `~/.psn-cli/tasks.json` by default. The format is plain JSON, so
@@ -157,20 +173,23 @@ bun run typecheck
 ```
 src/
   index.tsx          app bootstrap and renderer lifecycle
-  App.tsx            page router, shared timer/stopwatch state, persistence
+  App.tsx            page router, shared timer/stopwatch/larp state, persistence
   screens/
     HomeScreen.tsx   feature cards and live stats
     TasksScreen.tsx  task manager UI and keyboard handling
     TimerScreen.tsx  countdown timer page
     StopwatchScreen.tsx  stopwatch and laps page
+    LarpScreen.tsx   fake linux desktop page
   components/
     Layout.tsx       shared window chrome, header, and footer
   hooks/
     useTimer.ts      timer state machine
     useStopwatch.ts  stopwatch state and laps
+    useLarp.ts       fake system tick loop
     useTick.ts       interval-based repaint hook
   time.ts            time formatting and timer presets
   tasks.ts           task creation, sorting, and mutations
+  larp.ts            fake system, htop rows, bars, and dmesg lines
   storage.ts         JSON load/save with atomic writes
   theme.ts           shared colors
   types.ts           Task, Priority, and ScreenId types

@@ -1,7 +1,12 @@
+import { TextAttributes } from "@opentui/core";
 import { useKeyboard, useTerminalDimensions } from "@opentui/react";
 import { Layout } from "../components/Layout.tsx";
+import type { LarpApi } from "../hooks/useLarp.ts";
+import type { StopwatchApi } from "../hooks/useStopwatch.ts";
+import type { TimerApi } from "../hooks/useTimer.ts";
 import { colors } from "../theme.ts";
-import type { ScreenId } from "../types.ts";
+import { formatCountdown, formatMinutes, formatStopwatch } from "../time.ts";
+import type { ScreenId, Task } from "../types.ts";
 
 type FeatureId = Exclude<ScreenId, "home">;
 
@@ -17,7 +22,17 @@ const FEATURES: Feature[] = [
   { id: "larp", title: "LARP" },
 ];
 
+interface Activity {
+  text: string;
+  color: string;
+  live: boolean;
+}
+
 interface HomeScreenProps {
+  tasks: Task[];
+  timer: TimerApi;
+  stopwatch: StopwatchApi;
+  larp: LarpApi;
   selected: number;
   onSelect: (index: number) => void;
   onOpen: (screen: FeatureId) => void;
@@ -25,6 +40,10 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({
+  tasks,
+  timer,
+  stopwatch,
+  larp,
   selected,
   onSelect,
   onOpen,
@@ -32,6 +51,50 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { width } = useTerminalDimensions();
   const stacked = width < 52;
+
+  const openTasks = tasks.filter((task) => !task.completed).length;
+  const doneTasks = tasks.length - openTasks;
+
+  const timerPaused =
+    !timer.running && !timer.finished && timer.remainingMs < timer.durationSec * 1000;
+
+  const activities: Record<FeatureId, Activity> = {
+    tasks: {
+      text: `${openTasks} open${doneTasks > 0 ? ` · ${doneTasks} done` : ""}`,
+      color: openTasks > 0 ? colors.accent : colors.faint,
+      live: openTasks > 0,
+    },
+    timer: timer.finished
+      ? { text: "time's up", color: colors.success, live: true }
+      : timer.running
+        ? {
+            text: `${formatCountdown(timer.remainingMs)} left`,
+            color: colors.accent,
+            live: true,
+          }
+        : timerPaused
+          ? {
+              text: `${formatCountdown(timer.remainingMs)} paused`,
+              color: colors.warning,
+              live: false,
+            }
+          : {
+              text: formatMinutes(timer.durationSec),
+              color: colors.faint,
+              live: false,
+            },
+    stopwatch:
+      stopwatch.elapsedMs > 0
+        ? {
+            text: formatStopwatch(stopwatch.elapsedMs),
+            color: stopwatch.running ? colors.accent : colors.warning,
+            live: stopwatch.running,
+          }
+        : { text: "ready", color: colors.faint, live: false },
+    larp: larp.running
+      ? { text: "live", color: colors.accent, live: true }
+      : { text: "paused", color: colors.warning, live: false },
+  };
 
   useKeyboard((key) => {
     if (key.ctrl && key.name === "c") {
@@ -101,11 +164,16 @@ export function HomeScreen({
             {row.map((feature) => {
               const index = FEATURES.indexOf(feature);
               const isSelected = index === selected;
+              const activity = activities[feature.id];
 
               return (
                 <box
                   key={feature.id}
                   flexGrow={1}
+                  flexDirection="column"
+                  alignItems="center"
+                  justifyContent="center"
+                  paddingX={1}
                   border
                   borderStyle={isSelected ? "heavy" : "rounded"}
                   borderColor={isSelected ? colors.accent : colors.border}
@@ -116,7 +184,23 @@ export function HomeScreen({
                     onSelect(index);
                     onOpen(feature.id);
                   }}
-                />
+                >
+                  <box flexDirection="row" gap={1} alignItems="center">
+                    <text fg={activity.live ? activity.color : colors.faint}>
+                      {activity.live ? "●" : "○"}
+                    </text>
+                    <text
+                      fg={activity.color}
+                      attributes={
+                        activity.live ? TextAttributes.BOLD : TextAttributes.NONE
+                      }
+                      wrapMode="none"
+                      truncate
+                    >
+                      {activity.text}
+                    </text>
+                  </box>
+                </box>
               );
             })}
           </box>

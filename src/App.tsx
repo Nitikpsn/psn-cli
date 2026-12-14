@@ -21,11 +21,11 @@ export function App() {
 
   const hydrated = useRef(false);
 
-  // Timer and stopwatch live above the pages so they keep counting while
-  // the user browses elsewhere. They only repaint on screens that show them.
-  const timer = useTimer(screen === "timer");
-  const stopwatch = useStopwatch(screen === "stopwatch");
-  const larp = useLarp(screen === "larp");
+  // Timer, stopwatch, and LARP live above the pages so they keep updating
+  // while the user browses elsewhere, and the home cards can show live state.
+  const timer = useTimer(screen === "home" || screen === "timer");
+  const stopwatch = useStopwatch(screen === "home" || screen === "stopwatch");
+  const larp = useLarp(screen === "home" || screen === "larp");
 
   // Skip the first save so a bad file is not overwritten on startup.
   useEffect(() => {
@@ -75,6 +75,10 @@ export function App() {
 
   return (
     <HomeScreen
+      tasks={tasks}
+      timer={timer}
+      stopwatch={stopwatch}
+      larp={larp}
       selected={selectedFeature}
       onSelect={setSelectedFeature}
       onOpen={setScreen}
