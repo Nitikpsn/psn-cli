@@ -205,7 +205,7 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
               <text
                 key={minutes}
                 fg={selected ? colors.accent : colors.faint}
-                attributes={
+                attributes={  
                   selected ? TextAttributes.BOLD : TextAttributes.NONE
                 }
               >

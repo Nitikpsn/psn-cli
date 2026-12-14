@@ -2,7 +2,7 @@ export const PRIORITIES = ["high", "medium", "low"] as const;
 
 export type Priority = (typeof PRIORITIES)[number];
 
-export type ScreenId = "home" | "tasks" | "timer" | "stopwatch";
+export type ScreenId = "home" | "tasks" | "timer" | "stopwatch" | "larp";
 
 export interface Task {
   id: string;

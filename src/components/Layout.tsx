@@ -67,13 +67,15 @@ export function Layout({
         {children}
       </box>
 
-      <box flexDirection="column" height={2} flexShrink={0}>
+      <box flexDirection="column" height={message ? 2 : 1} flexShrink={0}>
         <text fg={colors.faint} wrapMode="none" truncate>
           {hints}
         </text>
-        <text fg={toneColor[tone]} wrapMode="none" truncate>
-          {message ?? ""}
-        </text>
+        {message ? (
+          <text fg={toneColor[tone]} wrapMode="none" truncate>
+            {message}
+          </text>
+        ) : null}
       </box>
     </box>
   );
