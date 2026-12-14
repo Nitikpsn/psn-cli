@@ -28,7 +28,7 @@ function isTask(value: unknown): value is Task {
   );
 }
 
-// A missing or broken file just means an empty list.
+
 export function loadTasks(file: string = getTasksPath()): Task[] {
   if (!existsSync(file)) return [];
 
@@ -41,7 +41,6 @@ export function loadTasks(file: string = getTasksPath()): Task[] {
   }
 }
 
-// Write to a temp file first, then rename it into place.
 export function saveTasks(tasks: Task[], file: string = getTasksPath()): void {
   mkdirSync(dirname(file), { recursive: true });
 
