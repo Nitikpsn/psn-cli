@@ -5,6 +5,8 @@ import { colors } from "../theme.ts";
 import { formatCountdown, formatMinutes, formatStopwatch } from "../time.ts";
 import type { TimerApi } from "../hooks/useTimer.ts";
 import type { StopwatchApi } from "../hooks/useStopwatch.ts";
+import type { LarpApi } from "../hooks/useLarp.ts";
+import { formatPrice, marketStats } from "../larp.ts";
 import type { ScreenId } from "../types.ts";
 
 type FeatureId = Exclude<ScreenId, "home">;
@@ -38,6 +40,13 @@ const FEATURES: Feature[] = [
     detail:
       "Start, pause, and record laps. The clock keeps running while you browse the rest of the app.",
   },
+  {
+    id: "larp",
+    title: "LARP",
+    tagline: "Terminal trading desk",
+    detail:
+      "A convincing paper-trading dashboard: candlesticks, volume, movers, and a live tape. Entirely simulated.",
+  },
 ];
 
 interface HomeScreenProps {
@@ -45,6 +54,7 @@ interface HomeScreenProps {
   doneTasks: number;
   timer: TimerApi;
   stopwatch: StopwatchApi;
+  larp: LarpApi;
   selected: number;
   onSelect: (index: number) => void;
   onOpen: (screen: FeatureId) => void;
@@ -56,13 +66,14 @@ export function HomeScreen({
   doneTasks,
   timer,
   stopwatch,
+  larp,
   selected,
   onSelect,
   onOpen,
   onQuit,
 }: HomeScreenProps) {
   const { width } = useTerminalDimensions();
-  const horizontal = width >= 74;
+  const horizontal = width >= 96;
 
   const active = FEATURES[selected] ?? FEATURES[0]!;
 
@@ -77,6 +88,7 @@ export function HomeScreen({
       stopwatch.elapsedMs > 0
         ? formatStopwatch(stopwatch.elapsedMs)
         : "Ready to start",
+    larp: `${formatPrice(marketStats(larp.market, 0).last)} NAV`,
   };
 
   useKeyboard((key) => {
@@ -135,7 +147,7 @@ export function HomeScreen({
     <Layout
       title="Home"
       subtitle={`${FEATURES.length} tools`}
-      hints="↑/↓/←/→ browse · Enter open · 1-3 jump · q quit"
+      hints="↑/↓/←/→ browse · Enter open · 1-4 jump · q quit"
       message="All data stays local. Timers keep running while you browse."
     >
       <box flexDirection="column" flexGrow={1} gap={1}>
@@ -144,7 +156,7 @@ export function HomeScreen({
             What are we working on?
           </text>
           <text fg={colors.muted}>
-            Three tools, one terminal. Everything stays on this machine.
+            Four tools, one terminal. Everything stays on this machine.
           </text>
         </box>
 

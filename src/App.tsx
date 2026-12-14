@@ -1,8 +1,10 @@
 import { useRenderer } from "@opentui/react";
 import { useEffect, useRef, useState } from "react";
+import { useLarp } from "./hooks/useLarp.ts";
 import { useStopwatch } from "./hooks/useStopwatch.ts";
 import { useTimer } from "./hooks/useTimer.ts";
 import { HomeScreen } from "./screens/HomeScreen.tsx";
+import { LarpScreen } from "./screens/LarpScreen.tsx";
 import { StopwatchScreen } from "./screens/StopwatchScreen.tsx";
 import { TasksScreen } from "./screens/TasksScreen.tsx";
 import { TimerScreen } from "./screens/TimerScreen.tsx";
@@ -21,8 +23,9 @@ export function App() {
 
   // Timer and stopwatch live above the pages so they keep counting while
   // the user browses elsewhere. They only repaint on screens that show them.
-  const timer = useTimer(screen === "home" || screen === "timer");
-  const stopwatch = useStopwatch(screen === "home" || screen === "stopwatch");
+  const timer = useTimer(screen === "timer");
+  const stopwatch = useStopwatch(screen === "stopwatch");
+  const larp = useLarp(screen === "larp");
 
   // Skip the first save so a bad file is not overwritten on startup.
   useEffect(() => {
@@ -43,9 +46,6 @@ export function App() {
 
   const quit = () => renderer.destroy();
   const goHome = () => setScreen("home");
-
-  const openTasks = tasks.filter((task) => !task.completed).length;
-  const doneTasks = tasks.length - openTasks;
 
   if (screen === "tasks") {
     return (
@@ -69,12 +69,12 @@ export function App() {
     );
   }
 
+  if (screen === "larp") {
+    return <LarpScreen larp={larp} onHome={goHome} onQuit={quit} />;
+  }
+
   return (
     <HomeScreen
-      openTasks={openTasks}
-      doneTasks={doneTasks}
-      timer={timer}
-      stopwatch={stopwatch}
       selected={selectedFeature}
       onSelect={setSelectedFeature}
       onOpen={setScreen}
