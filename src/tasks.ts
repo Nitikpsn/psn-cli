@@ -10,9 +10,9 @@ export const priorityMeta: Record<
   Priority,
   { label: string; name: string; color: string }
 > = {
-  high: { label: "HIGH", name: "High", color: "#f87171" },
-  medium: { label: "MED", name: "Medium", color: "#fbbf24" },
-  low: { label: "LOW", name: "Low", color: "#38bdf8" },
+  high: { label: "HIGH", name: "High", color: "#ffffff" },
+  medium: { label: "MED", name: "Medium", color: "#bdbdbd" },
+  low: { label: "LOW", name: "Low", color: "#8a8a8a" },
 };
 
 export function createTask(
