@@ -231,13 +231,14 @@ export function HomeScreen({
               {active.detail}
             </text>
           </box>
-        </scrollbox>
+  
       </box>
     </Layout>
   );
 
 
 }
+
 
 
 
