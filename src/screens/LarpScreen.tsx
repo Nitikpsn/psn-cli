@@ -28,7 +28,7 @@ export function LarpScreen({ larp, onHome, onQuit }: LarpScreenProps) {
   const [notice, setNotice] = useState<string | null>(null);
 
   const { system, running } = larp;
-  const roomy = width >= 100 && height >= 32;
+  const roomy = width >= 100 && height >= 42;
   const tight = width < 72;
 
   const usage = cpuUsage(system);
@@ -81,7 +81,7 @@ export function LarpScreen({ larp, onHome, onQuit }: LarpScreenProps) {
       <text fg={colors.faint}>{`load ${load.toFixed(2)}`}</text>
       <text fg={colors.faint}>{`${system.cores.length} cores`}</text>
       <text fg={running ? colors.accent : colors.faint}>
-        {running ? "● LIVE" : "○ PAUSED"}
+        {running ? "live" : "paused"}
       </text>
     </box>
   );
@@ -92,10 +92,10 @@ export function LarpScreen({ larp, onHome, onQuit }: LarpScreenProps) {
       gap={2}
       flexShrink={0}
       border
-      borderStyle="rounded"
+      borderStyle="single"
       borderColor={colors.border}
       title=" ~/neofetch "
-      titleColor={colors.muted}
+      titleColor={colors.faint}
       paddingX={1}
     >
       <box flexDirection="column">
@@ -125,10 +125,10 @@ export function LarpScreen({ larp, onHome, onQuit }: LarpScreenProps) {
     <box
       flexDirection="column"
       border
-      borderStyle="rounded"
+      borderStyle="single"
       borderColor={colors.border}
       title=" btop "
-      titleColor={colors.muted}
+      titleColor={colors.faint}
       paddingX={1}
       flexGrow={1}
     >
@@ -173,10 +173,10 @@ export function LarpScreen({ larp, onHome, onQuit }: LarpScreenProps) {
     <box
       flexDirection="column"
       border
-      borderStyle="rounded"
+      borderStyle="single"
       borderColor={colors.border}
       title=" htop "
-      titleColor={colors.muted}
+      titleColor={colors.faint}
       paddingX={1}
       flexGrow={1}
     >
@@ -203,10 +203,10 @@ export function LarpScreen({ larp, onHome, onQuit }: LarpScreenProps) {
     <box
       flexDirection="column"
       border
-      borderStyle="rounded"
+      borderStyle="single"
       borderColor={colors.border}
       title=" dmesg -w "
-      titleColor={colors.muted}
+      titleColor={colors.faint}
       paddingX={1}
       flexShrink={0}
     >
@@ -243,8 +243,8 @@ export function LarpScreen({ larp, onHome, onQuit }: LarpScreenProps) {
       subtitle="arch btw"
       hints={
         roomy
-          ? "Space pause · r reroll · Esc back · q quit"
-          : "Space pause · r reroll · Esc back"
+          ? "space pause · r reroll · esc back · q quit"
+          : "space pause · r reroll · esc back"
       }
       message={
         notice ??

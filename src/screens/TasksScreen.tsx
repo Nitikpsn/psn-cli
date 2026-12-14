@@ -28,6 +28,12 @@ const priorityKeys: Record<string, Priority> = {
   "3": "low",
 };
 
+const priorityShort: Record<Priority, string> = {
+  high: "high",
+  medium: "med",
+  low: "low",
+};
+
 // The screen is either typing a new task or browsing the list.
 type Focus = "input" | "list";
 
@@ -90,7 +96,7 @@ export function TasksScreen({
     const task = createTask(title, priority);
     setTasks((current) => [...current, task]);
     setSelectedId(task.id);
-    setStatus(`Added "${task.title}"`);
+    setStatus(`added "${task.title}"`);
 
     if (inputRef.current) {
       inputRef.current.value = "";
@@ -114,8 +120,8 @@ export function TasksScreen({
     setTasks((current) => toggleTask(current, selectedTask.id));
     setStatus(
       selectedTask.completed
-        ? `Reopened "${selectedTask.title}"`
-        : `Completed "${selectedTask.title}"`,
+        ? `reopened "${selectedTask.title}"`
+        : `completed "${selectedTask.title}"`,
     );
   };
 
@@ -130,28 +136,26 @@ export function TasksScreen({
 
     setSelectedId(nextTask?.id ?? null);
     setTasks((current) => deleteTask(current, selectedTask.id));
-    setStatus(`Deleted "${selectedTask.title}"`);
+    setStatus(`deleted "${selectedTask.title}"`);
   };
 
   const changePriority = (value: Priority) => {
     if (!selectedTask || selectedTask.priority === value) return;
 
     setTasks((current) => setTaskPriority(current, selectedTask.id, value));
-    setStatus(`${priorityMeta[value].label} priority · "${selectedTask.title}"`);
+    setStatus(`${priorityMeta[value].name.toLowerCase()} priority · "${selectedTask.title}"`);
   };
 
   const clearDone = () => {
     const doneCount = tasks.filter((task) => task.completed).length;
     if (doneCount === 0) {
-      setStatus("No completed tasks to clear");
+      setStatus("no completed tasks to clear");
       return;
     }
 
     setTasks((current) => clearCompleted(current));
     setSelectedId(null);
-    setStatus(
-      `Cleared ${doneCount} completed task${doneCount === 1 ? "" : "s"}`,
-    );
+    setStatus(`cleared ${doneCount} completed task${doneCount === 1 ? "" : "s"}`);
   };
 
   const handleInputKey = (key: KeyEvent) => {
@@ -165,7 +169,7 @@ export function TasksScreen({
       key.preventDefault();
       if (inputRef.current?.value) {
         inputRef.current.value = "";
-        setStatus("Draft cleared");
+        setStatus("draft cleared");
       } else {
         onHome();
       }
@@ -179,7 +183,7 @@ export function TasksScreen({
       key.preventDefault();
       const next = nextPriority(priority);
       setPriority(next);
-      setStatus(`New task priority: ${priorityMeta[next].label}`);
+      setStatus(`new task priority: ${priorityMeta[next].name.toLowerCase()}`);
       return;
     }
 
@@ -187,7 +191,7 @@ export function TasksScreen({
     if (next) {
       key.preventDefault();
       setPriority(next);
-      setStatus(`New task priority: ${priorityMeta[next].label}`);
+      setStatus(`new task priority: ${priorityMeta[next].name.toLowerCase()}`);
     }
   };
 
@@ -285,62 +289,60 @@ export function TasksScreen({
   const hints =
     focus === "input"
       ? width >= 90
-        ? "Enter add · Tab manage · Ctrl+P priority · Esc back · Ctrl+C quit"
-        : "Enter add · Tab manage · Ctrl+P prio · Esc back"
+        ? "enter add · tab manage · ctrl+p priority · esc back · ctrl+c quit"
+        : "enter add · tab list · ctrl+p · esc back"
       : width >= 90
-        ? "↑/↓ move · space done · 1-3 priority · d delete · c clear · a add · Esc back · q quit"
-        : "↑/↓ · space done · 1-3 · d del · c clear · a add · Esc back";
+        ? "↑↓ move · space done · 1-3 priority · d delete · c clear · a add · esc back · q quit"
+        : "↑↓ · space · 1-3 · d · c · a · esc";
 
-  const message = storageError ?? status ?? "Tasks save automatically.";
+  const message = storageError ?? status ?? "saved automatically";
 
   return (
     <Layout
-      title="Tasks"
+      title="tasks"
       subtitle={`${activeCount} open · ${completedCount} done`}
       hints={hints}
       message={message}
       tone={storageError ? "danger" : status ? "accent" : "muted"}
     >
       <box flexDirection="column" flexGrow={1} gap={1}>
-        <box flexDirection="column" flexShrink={0}>
-          <text fg={colors.text} attributes={TextAttributes.BOLD}>
-            Add a task
+        <box
+          flexDirection="row"
+          alignItems="center"
+          flexShrink={0}
+          paddingX={1}
+          border={["bottom"]}
+          borderColor={focus === "input" ? colors.accent : colors.border}
+        >
+          <text fg={focus === "input" ? colors.accent : colors.faint}>
+            {"> "}
           </text>
-          <box
-            height={3}
-            border
-            borderStyle="rounded"
-            borderColor={focus === "input" ? colors.accent : colors.border}
-            paddingLeft={1}
-            paddingRight={1}
+          <input
+            ref={inputRef}
+            focused={focus === "input"}
+            flexGrow={1}
+            placeholder="new task..."
+            placeholderColor={colors.faint}
+            textColor={colors.text}
+            onSubmit={addTask}
+          />
+          <text
+            fg={priorityMeta[priority].color}
+            attributes={TextAttributes.BOLD}
           >
-            <input
-              ref={inputRef}
-              focused={focus === "input"}
-              placeholder="Type a task and press Enter..."
-              onSubmit={addTask}
-            />
-          </box>
-          <box flexDirection="row">
-            <text fg={colors.muted}>Priority: </text>
-            <text
-              fg={priorityMeta[priority].color}
-              attributes={TextAttributes.BOLD}
-            >
-              {priorityMeta[priority].name}
-            </text>
-            <text fg={colors.faint}> (Ctrl+P to cycle)</text>
-          </box>
+            {priorityShort[priority]}
+          </text>
         </box>
 
         <box flexDirection="column" flexGrow={1} flexShrink={1} minHeight={0}>
-          <text
-            fg={colors.text}
-            attributes={TextAttributes.BOLD}
+          <box
+            flexDirection="row"
             flexShrink={0}
+            paddingX={1}
           >
-            Your tasks ({tasks.length})
-          </text>
+            <text fg={colors.faint}>{`       pri  task`}</text>
+          </box>
+
           <scrollbox
             ref={listRef}
             flexGrow={1}
@@ -353,14 +355,9 @@ export function TasksScreen({
             verticalScrollbarOptions={scrollbarOptions}
           >
             {sortedTasks.length === 0 ? (
-              <box flexDirection="column">
-                <text fg={colors.muted}>Nothing here yet.</text>
-                <text fg={colors.faint}>
-                  Type a task above and press Enter to add it.
-                </text>
-                <text fg={colors.faint}>
-                  Then press Tab to manage it, and Space to mark it done.
-                </text>
+              <box flexDirection="column" gap={0}>
+                <text fg={colors.muted}>nothing here yet.</text>
+                <text fg={colors.faint}>type above and press enter.</text>
               </box>
             ) : (
               sortedTasks.map((task, index) => {
@@ -382,18 +379,28 @@ export function TasksScreen({
                       setFocus("list");
                     }}
                   >
-                    <text fg={isSelected ? colors.accent : colors.faint}>
+                    <text
+                      flexShrink={0}
+                      fg={isSelected ? colors.accent : colors.faint}
+                    >
                       {isSelected ? "▸ " : "  "}
                     </text>
-                    <text fg={task.completed ? colors.success : colors.muted}>
+                    <text
+                      flexShrink={0}
+                      fg={task.completed ? colors.success : colors.muted}
+                    >
                       {task.completed ? "[x] " : "[ ] "}
                     </text>
-                    <text fg={meta.color} attributes={TextAttributes.BOLD}>
-                      {meta.label.padEnd(5)}
+                    <text
+                      flexShrink={0}
+                      fg={task.completed ? colors.faint : meta.color}
+                      attributes={TextAttributes.BOLD}
+                    >
+                      {priorityShort[task.priority].padEnd(5)}
                     </text>
                     <text
                       flexGrow={1}
-                      fg={task.completed ? colors.muted : colors.text}
+                      fg={task.completed ? colors.faint : colors.text}
                       attributes={
                         task.completed
                           ? TextAttributes.STRIKETHROUGH | TextAttributes.DIM

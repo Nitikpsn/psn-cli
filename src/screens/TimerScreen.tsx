@@ -4,12 +4,7 @@ import { useState } from "react";
 import { Layout } from "../components/Layout.tsx";
 import type { TimerApi } from "../hooks/useTimer.ts";
 import { colors } from "../theme.ts";
-import {
-  clamp,
-  formatCountdown,
-  presetLabel,
-  TIMER_PRESETS,
-} from "../time.ts";
+import { clamp, formatCountdown, presetLabel, TIMER_PRESETS } from "../time.ts";
 
 interface TimerScreenProps {
   timer: TimerApi;
@@ -23,11 +18,10 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
 
   const totalMs = timer.durationSec * 1000;
   const ratio = totalMs > 0 ? timer.remainingMs / totalMs : 0;
-  const barWidth = clamp(width - 12, 16, 56);
+  const barWidth = clamp(width - 20, 12, 40);
   const filled = Math.round(clamp(ratio, 0, 1) * barWidth);
 
-  const paused =
-    !timer.running && !timer.finished && timer.remainingMs < totalMs;
+  const paused = !timer.running && !timer.finished && timer.remainingMs < totalMs;
 
   const barColor = timer.finished
     ? colors.success
@@ -38,12 +32,12 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
         : colors.faint;
 
   const statusText = timer.finished
-    ? "Time's up!"
+    ? "done"
     : timer.running
-      ? "Running"
+      ? "running"
       : paused
-        ? "Paused"
-        : "Ready";
+        ? "paused"
+        : "ready";
 
   const clock = formatCountdown(timer.remainingMs);
   const clockColor = timer.finished
@@ -55,17 +49,17 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
         : colors.text;
 
   // Pick the fattest ASCII clock that still fits the terminal.
-  const available = width - 10;
+  const available = width - 12;
   const font =
-    height >= 16 && clock.length * 10 <= available
+    height >= 15 && clock.length * 10 <= available
       ? "block"
-      : height >= 13 && clock.length * 6 <= available
+      : height >= 12 && clock.length * 6 <= available
         ? "slick"
         : null;
 
   const changePreset = (direction: 1 | -1) => {
     if (timer.running) {
-      setNotice("Pause the timer before changing the duration");
+      setNotice("pause the timer before changing the duration");
       return;
     }
     timer.stepPreset(direction);
@@ -74,7 +68,7 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
 
   const adjustMinutes = (delta: number) => {
     if (timer.running) {
-      setNotice("Pause the timer before changing the duration");
+      setNotice("pause the timer before changing the duration");
       return;
     }
     timer.adjustMinutes(delta);
@@ -85,7 +79,7 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
     const minutes = TIMER_PRESETS[index];
     if (minutes === undefined) return;
     if (timer.running) {
-      setNotice("Pause the timer before changing the duration");
+      setNotice("pause the timer before changing the duration");
       return;
     }
     timer.setDuration(minutes * 60);
@@ -115,7 +109,7 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
     if (key.name === "r") {
       key.preventDefault();
       timer.reset();
-      setNotice("Timer reset");
+      setNotice("timer reset");
       return;
     }
 
@@ -144,11 +138,7 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
     }
 
     const index = Number(key.name) - 1;
-    if (
-      key.name.length === 1 &&
-      index >= 0 &&
-      index < TIMER_PRESETS.length
-    ) {
+    if (key.name.length === 1 && index >= 0 && index < TIMER_PRESETS.length) {
       key.preventDefault();
       choosePreset(index);
       return;
@@ -162,14 +152,16 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
 
   return (
     <Layout
-      title="Timer"
-      subtitle={statusText.toLowerCase()}
+      title="timer"
+      subtitle={statusText}
       hints={
-        width >= 90
-          ? "Enter start/pause · ↑/↓ preset · 1-8 pick · -/+ min · r reset · Esc back · q quit"
-          : "Enter run/pause · 1-8 · r reset · Esc back"
+        width >= 100
+          ? "enter start/pause · ↑↓ preset · 1-8 pick · -/+ min · r reset · esc back · q quit"
+          : width >= 70
+            ? "enter run/pause · 1-8 · -/+ · r reset · esc back"
+            : "enter · 1-8 · -/+ · r · esc"
       }
-      message={notice}
+      message={notice ?? (timer.finished ? "time's up." : null)}
       tone={timer.finished ? "success" : notice ? "accent" : "muted"}
     >
       <box
@@ -177,7 +169,7 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
         flexGrow={1}
         alignItems="center"
         justifyContent="center"
-        gap={1}
+        gap={height >= 16 ? 2 : 1}
       >
         {font ? (
           <ascii-font text={clock} font={font} color={clockColor} />
@@ -186,9 +178,11 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
             {clock}
           </text>
         )}
-        <text fg={barColor} wrapMode="none">
-          {`${"█".repeat(filled)}${"░".repeat(barWidth - filled)}`}
-        </text>
+
+        <box flexDirection="row">
+          <text fg={barColor}>{"━".repeat(filled)}</text>
+          <text fg={colors.border}>{"─".repeat(barWidth - filled)}</text>
+        </box>
 
         <box
           flexDirection="row"
@@ -199,16 +193,15 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
         >
           {TIMER_PRESETS.map((minutes, index) => {
             const selected = Math.round(timer.durationSec / 60) === minutes;
+            const label = presetLabel(minutes);
 
             return (
               <text
                 key={minutes}
                 fg={selected ? colors.accent : colors.faint}
-                attributes={
-                  selected ? TextAttributes.BOLD : TextAttributes.NONE
-                }
+                attributes={selected ? TextAttributes.BOLD : TextAttributes.NONE}
               >
-                {`${index + 1}:${presetLabel(minutes).padStart(3)}`}
+                {selected ? `[${label}]` : ` ${label} `}
               </text>
             );
           })}
@@ -217,4 +210,3 @@ export function TimerScreen({ timer, onHome, onQuit }: TimerScreenProps) {
     </Layout>
   );
 }
-
