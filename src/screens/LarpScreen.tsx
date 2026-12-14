@@ -240,7 +240,7 @@ export function LarpScreen({ larp, onHome, onQuit }: LarpScreenProps) {
   return (
     <Layout
       title="LARP"
-      subtitle="arch btw"
+      subtitle="bieve's Arch Rice Preview"
       hints={
         roomy
           ? "space pause · r reroll · esc back · q quit"

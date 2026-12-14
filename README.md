@@ -1,18 +1,26 @@
 # psn-cli
 
 A keyboard-driven productivity suite for the terminal, built with OpenTUI,
-React, TypeScript, and Bun. It opens on a home screen with three tools —
-tasks, a countdown timer, and a stopwatch — and saves everything locally.
+React, TypeScript, and Bun. It opens on a home screen with feature cards and
+live stats, and saves everything locally.
+
+![psn-cli home](screenshots/home.png)
+![psn-cli tasks](screenshots/tasks.png)
+![psn-cli timer](screenshots/timer.png)
+![psn-cli stopwatch](screenshots/stopwatch.png)
+![psn-cli larp](screenshots/larp.png)
+
+---
 
 ## Features
 
-- Home screen with a tool menu, live stats, and a preview of the selected tool
+- Home screen with feature cards and live stats
 - Tasks with priorities, completion, and one-key clearing
 - Countdown timer with presets that keeps running on other pages
 - Stopwatch with laps that also keeps running in the background
 - LARP desktop with fake neofetch, btop bars, htop processes, and dmesg logs
 - Automatic local persistence with atomic JSON writes
-- Keyboard-first UI with a responsive layout
+- Keyboard-first UI with a responsive card layout
 - No accounts, no network, no database
 
 ## Tech stack
@@ -43,28 +51,27 @@ Use `bun dev` to run with file watching.
 
 ## The home screen
 
-The app starts on **Home**, a short list of tools: Tasks, Timer, Stopwatch, and
-LARP. Each row shows its live state — task counts, remaining time, elapsed
+The app starts on **Home**, a 2×2 grid of cards: Tasks, Timer, Stopwatch,
+and LARP. Each card shows its live state — task counts, remaining time, elapsed
 time, or whether LARP is running — so activity stays visible while the tools
-are open in the background. On wider terminals a side pane previews the
-selected tool.
+are open in the background.
 
 | Key                   | Action                        |
 | --------------------- | ----------------------------- |
-| `↑` / `↓` / `←` / `→` | Move between tools            |
-| `h` / `j` / `k` / `l` | Move between tools (vim keys) |
+| `↑` / `↓` / `←` / `→` | Move between cards            |
+| `h` / `j` / `k` / `l` | Move between cards (vim keys) |
 | `Enter` / `Space`     | Open the selected tool        |
 | `1` / `2` / `3` / `4` | Jump straight to a tool       |
 | `q`                   | Quit                          |
 | `Ctrl+C`              | Quit                          |
 
-Clicking a tool opens it too. Below 76 columns the preview pane is hidden and
-the list uses the full width.
+Clicking a card opens it too. Below 52 columns the cards stack into one
+column.
 
 ## Tasks
 
 Add tasks, set priorities, complete them, and clear finished work. Tasks are
-saved automatically after every change. Press `Esc` to go back home.
+saved automatically after every change. Press `Esc` to go home.
 
 ### While adding a task
 
@@ -176,7 +183,7 @@ src/
   index.tsx          app bootstrap and renderer lifecycle
   App.tsx            page router, shared timer/stopwatch/larp state, persistence
   screens/
-    HomeScreen.tsx   tool menu, live stats, and preview
+    HomeScreen.tsx   feature cards and live stats
     TasksScreen.tsx  task manager UI and keyboard handling
     TimerScreen.tsx  countdown timer page
     StopwatchScreen.tsx  stopwatch and laps page
