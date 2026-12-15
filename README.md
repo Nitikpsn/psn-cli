@@ -175,6 +175,7 @@ bun start       # run the app
 bun dev         # run with file watching
 bun test        # run unit tests
 bun run typecheck
+bun run screenshots  # regenerate the README screenshots
 ```
 
 ## Project structure
@@ -203,4 +204,7 @@ src/
   theme.ts           shared colors
   types.ts           Task, Priority, and ScreenId types
   *.test.ts          Bun unit tests
+scripts/
+  screenshots.tsx    renders every page offscreen
+  render_screenshots.py  paints those frames into the README pngs
 ```
