@@ -1,7 +1,13 @@
-# psn-cli
+```text
+┌───────────────────────────────────────────────────────────────┐
+│  ▸ psn / cli                                                  │
+│  ────────────────────────────────────────                     │
+│  tasks · timer · stopwatch · LARP                             │
+└───────────────────────────────────────────────────────────────┘
+```
 
 **description:** a little productivity app that lives in your terminal. it's a
-todo list, a timer, a stopwatch, and a fake arch desktop all in one. no accounts,
+todo list, a timer, a stopwatch, and a LARP desktop all in one. no accounts,
 no cloud, no database — your stuff just stays on your machine.
 
 ## code repo
@@ -40,7 +46,7 @@ in, so a binary built somewhere else comes out broken. binary lands in
     <td align="center"><img src="screenshots/stopwatch-window.png" width="480" alt="psn-cli stopwatch"><br><b>stopwatch</b></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="screenshots/larp-window.png" width="760" alt="psn-cli larp"><br><b>larp</b></td>
+    <td colspan="2" align="center"><img src="screenshots/larp-window.png" width="760" alt="psn-cli LARP"><br><b>LARP</b></td>
   </tr>
 </table>
 
@@ -64,7 +70,7 @@ read through everything it wrote before i kept it.
 - tasks with priorities, checkboxes, and a key to nuke the finished ones
 - countdown timer with presets that keeps running when you're on other pages
 - stopwatch with laps, also keeps running in the background
-- larp desktop with fake neofetch, btop bars, htop processes, and dmesg spam
+- LARP desktop with fake neofetch, btop bars, htop processes, and dmesg spam
 - tasks save themselves to a plain file, no database stuff
 - everything is keyboard-first and fits whatever size your terminal is
 - nothing phones home
@@ -96,97 +102,38 @@ bun start
 
 `bun dev` is the same thing but it restarts when you edit a file.
 
-## home
+## how to use
 
-this is where you start. arrows or h/j/k/l to move, enter to open something. every
-card shows what's happening — tasks left, time on the timer, stopwatch time,
-whether larp is running — so you can see it while you're somewhere else. if your
-terminal is at least 76 columns wide, there's a preview of the selected tool on
-the right. smaller than that, the list just fills the screen.
+same keys wherever you are unless the screen says otherwise. timer and stopwatch
+keep going when you leave their page, and the home cards show what's left.
 
-| key                   | does                          |
-| --------------------- | ----------------------------- |
-| `↑` / `↓` / `←` / `→` | move between cards            |
-| `h` / `j` / `k` / `l` | move between cards (vim keys) |
-| `Enter` / `Space`     | open the selected tool        |
-| `1` / `2` / `3` / `4` | jump straight to a tool       |
-| `q`                   | quit                          |
-| `Ctrl+C`              | quit                          |
-
-you can click a row too.
-
-## tasks
-
-type a task, pick a priority, hit enter. space or enter checks one off, `c`
-clears all the finished ones. saves itself after every change so you never have
-to think about it. `Esc` goes home.
-
-### adding a task
-
-| key      | does                           |
-| -------- | ------------------------------ |
-| `Enter`  | add the task                   |
-| `Tab`    | switch to the task list        |
-| `Ctrl+P` | cycle priority for the next one |
-| `Esc`    | clear the draft, or go home    |
-| `Ctrl+C` | quit                           |
-
-### messing with tasks
-
-| key             | does                              |
-| --------------- | --------------------------------- |
-| `↑` / `↓`       | move selection (`k` / `j` work)   |
-| `Space`/`Enter` | toggle done                       |
-| `1` / `2` / `3` | high / medium / low priority      |
-| `p`             | cycle priority                    |
-| `d`             | delete the selected task          |
-| `c`             | clear all completed tasks         |
-| `a` / `i`       | focus the new-task input          |
-| `Tab`           | focus the new-task input          |
-| `Esc`           | back home                         |
-| `q`             | quit                              |
-
-## timer
-
-countdown with presets: `1`, `3`, `5`, `10`, `15`, `25`, `45`, and `60` minutes.
-it keeps counting while you're on other pages and the home card shows what's
-left. you can only change the length when it's paused or idle.
-
-| key             | does                          |
-| --------------- | ----------------------------- |
-| `Enter`/`Space` | start or pause                |
-| `↑` / `↓`       | previous / next preset        |
-| `1`–`8`         | pick a preset directly        |
-| `-` / `+`       | nudge by one minute           |
-| `r`             | reset to the selected length  |
-| `Esc`           | back home                     |
-| `q`             | quit                          |
-
-## stopwatch
-
-counts up to hundredths of a second and records lap splits. like the timer, it
-keeps going when you leave the page.
-
-| key             | does               |
-| --------------- | ------------------ |
-| `Enter`/`Space` | start or pause     |
-| `l`             | record a lap       |
-| `r`             | reset the stopwatch |
-| `Esc`           | back home          |
-| `q`             | quit               |
-
-## larp
-
-a fake arch desktop for screenshots. none of it is real — a random walk makes
-up cpu cores, memory, disk, network, fake htop processes, and dmesg lines.
-nothing saves and no real machine gets hurt. `r` rerolls the whole system.
-
-| key             | does                      |
-| --------------- | ------------------------- |
-| `Enter`/`Space` | pause or resume the ticks |
-| `r`             | reroll with a fresh system |
-| `Esc`           | back home                 |
-| `q`             | quit                      |
+| screen     | key                            | does                                              |
+| ---------- | ------------------------------ | ------------------------------------------------- |
+| anywhere   | `q` / `Ctrl+C`                 | quit                                              |
+| anywhere   | `Esc`                          | back to home                                      |
+| home       | arrows or `h` `j` `k` `l`      | move between cards                                |
+| home       | `Enter` / `Space`              | open the selected tool (clicking works too)       |
+| home       | `1` `2` `3` `4`                | jump to tasks / timer / stopwatch / LARP          |
+| tasks      | `a` / `i` / `Tab`              | focus the new-task input                          |
+| tasks      | `Enter`                        | add the task                                      |
+| tasks      | `Ctrl+P`                       | cycle priority for the next one                   |
+| tasks      | arrows or `k` `j`              | move through the list                             |
+| tasks      | `Space` / `Enter`              | check a task on or off                            |
+| tasks      | `1` `2` `3`                    | high / medium / low priority                      |
+| tasks      | `p`                            | cycle the selected task's priority                |
+| tasks      | `d`                            | delete the selected task                          |
+| tasks      | `c`                            | clear all completed tasks                         |
+| tasks      | `Esc`                          | clear the draft, or go home                       |
+| timer      | `Enter` / `Space`              | start or pause                                    |
+| timer      | `↑` / `↓`                      | previous / next preset                            |
+| timer      | `1`–`8`                        | 1, 3, 5, 10, 15, 25, 45 or 60 minutes             |
+| timer      | `-` / `+`                      | nudge a minute (only when paused or idle)         |
+| timer      | `r`                            | reset to the selected length                      |
+| stopwatch  | `Enter` / `Space`              | start or pause                                    |
+| stopwatch  | `l`                            | record a lap                                      |
+| stopwatch  | `r`                            | reset                                             |
+| LARP       | `Enter` / `Space`              | pause or resume the ticks                         |
+| LARP       | `r`                            | reroll the whole system                           |
 
 ## where your stuff goes
 
@@ -234,7 +181,7 @@ src/
     TasksScreen.tsx  task list and keyboard handling
     TimerScreen.tsx  countdown page
     StopwatchScreen.tsx  stopwatch and laps
-    LarpScreen.tsx   fake linux desktop
+    LarpScreen.tsx   LARP desktop
   components/
     Layout.tsx       header, footer, and window framing
   hooks/
