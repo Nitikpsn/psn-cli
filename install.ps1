@@ -25,8 +25,7 @@ try {
   Push-Location $src.FullName
   try {
     Say 'installing dependencies'
-    # all platform variants need to be present, or the bundler can't resolve
-    # OpenTUI's dynamic imports for the other targets during --compile
+   
     bun install --frozen-lockfile --cpu='*' --os='*' --libc='*'
     Say 'compiling for windows'
     $null = New-Item -ItemType Directory -Force -Path $bindir

@@ -1,7 +1,7 @@
 import json
 import subprocess
 import sys
-from pathlib import Pathds
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SIZE = 16
@@ -135,57 +135,55 @@ def draw_box(draw, ch, x0, x1, y0, y1, fg):
 
 
 def wrap_terminal(img, title):
-    """Put the capture in a terminal window. The screen is real, the chrome is just for the readme."""
-    bar = 38
+    """Put the capture in a real-looking terminal window. Only the chrome is fake."""
+    bar = 40
     w, h = img.size
     win = Image.new("RGB", (w, h + bar), BLACK)
     win.paste(img, (0, bar))
 
     d = ImageDraw.Draw(win)
-    d.rectangle([0, 0, w, bar - 1], fill=(15, 15, 17))
-    d.line([0, bar - 1, w, bar - 1], fill=(38, 38, 42))
+    for y in range(bar - 1):
+        c = round(30 - 9 * y / (bar - 1))
+        d.line([(0, y), (w, y)], fill=(c, c, c + 2))
+    d.line([(0, 0), (w, 0)], fill=(62, 62, 66))
+    d.line([(0, bar - 1), (w, bar - 1)], fill=(53, 53, 57))
 
     for i, dot in enumerate([(255, 95, 87), (254, 188, 46), (40, 200, 64)]):
-        x = 21 + i * 18
-        d.ellipse([x - 5, bar // 2 - 5, x + 5, bar // 2 + 5], fill=dot)
+        x, y = 23 + i * 20, bar // 2
+        shade = tuple(round(c * 0.55) for c in dot)
+        shine = tuple(min(255, c + 70) for c in dot)
+        d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=dot, outline=shade)
+        d.ellipse([x - 4, y - 5, x - 1, y - 2], fill=shine)
 
     font = ImageFont.truetype(find_font("DejaVu Sans Mono"), 13)
     tw = d.textlength(title, font=font)
-    d.text(((w - tw) / 2, bar / 2 - 8), title, font=font, fill=(138, 138, 143))
+    d.text(((w - tw) / 2, bar / 2 - 8), title, font=font, fill=(152, 152, 157))
     return win
 
 
 def present(win, path):
-    """Dark backdrop, soft shadow, rounded window. Keeps the screenshot from floating on white."""
-    pad = 46
+    """Just the window on transparency, with a soft shadow so it sits like a real one."""
+    pad = 12
     W, H = win.width + pad * 2, win.height + pad * 2
-
-    img = Image.new("RGB", (W, H), (6, 6, 7))
-    d = ImageDraw.Draw(img)
-    for y in range(H):
-        c = round(16 - 10 * (y / H))
-        d.line([0, y, W, y], fill=(c, c, c + 2))
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 
     shadow = Image.new("L", (W, H), 0)
     ImageDraw.Draw(shadow).rounded_rectangle(
-        [pad, pad + 14, pad + win.width, pad + 14 + win.height],
-        radius=16,
-        fill=200,
+        [pad, pad + 8, pad + win.width, pad + 8 + win.height],
+        radius=14,
+        fill=120,
     )
-    img.paste((0, 0, 0), (0, 0), shadow.filter(ImageFilter.GaussianBlur(24)))
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    layer.putalpha(shadow.filter(ImageFilter.GaussianBlur(13)))
+    img.alpha_composite(layer)
 
     mask = Image.new("L", win.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle(
-        [0, 0, win.width - 1, win.height - 1], radius=12, fill=255
+        [0, 0, win.width - 1, win.height - 1], radius=10, fill=255
     )
-    img.paste(win, (pad, pad), mask)
-
-    d.rounded_rectangle(
-        [pad, pad, pad + win.width - 1, pad + win.height - 1],
-        radius=12,
-        outline=(45, 45, 49),
-        width=1,
-    )
+    window = win.convert("RGBA")
+    window.putalpha(mask)
+    img.alpha_composite(window, (pad, pad))
     img.save(path)
 
 
