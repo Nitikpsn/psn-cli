@@ -243,7 +243,7 @@ def main():
                     draw.line([PAD + start * cw, low, PAD + col * cw, low], fill=fg)
 
         win = wrap_terminal(img, f"psn — {frame['name']}")
-        present(win, out / f"{frame['name']}.png")
+        present(win, out / f"{frame['name']}-window.png")
 
 
 if __name__ == "__main__":

@@ -4,11 +4,11 @@ A keyboard-driven productivity suite for the terminal, built with OpenTUI,
 React, TypeScript, and Bun. It opens on a home screen with feature cards and
 live stats, and saves everything locally.
 
-![psn-cli home](screenshots/home.png)
-![psn-cli tasks](screenshots/tasks.png)
-![psn-cli timer](screenshots/timer.png)
-![psn-cli stopwatch](screenshots/stopwatch.png)
-![psn-cli larp](screenshots/larp.png)
+![psn-cli home](screenshots/home-window.png)
+![psn-cli tasks](screenshots/tasks-window.png)
+![psn-cli timer](screenshots/timer-window.png)
+![psn-cli stopwatch](screenshots/stopwatch-window.png)
+![psn-cli larp](screenshots/larp-window.png)
 
 ---
 
