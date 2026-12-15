@@ -1,12 +1,7 @@
-#!/usr/bin/env python3
-# paints the json frames from screenshots.tsx into pngs with pillow.
-# usage: render_screenshots.py <frames.json> <out-dir>
-
 import json
 import subprocess
 import sys
-from pathlib import Path
-
+from pathlib import Pathds
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SIZE = 16
@@ -82,9 +77,6 @@ def draw_char(draw, ch, font, x, y, cw, ch_h, fg, bg):
 BOX = set("─│┌┐└┘├┤┬┴┼")
 BOX2 = set("═║╔╗╚╝")
 
-
-# hand drawn so corners actually meet. terminal fonts do the same thing,
-# pillow just doesn't know they're line art.
 def draw_box(draw, ch, x0, x1, y0, y1, fg):
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     t = max(1, round((y1 - y0) / 18))
