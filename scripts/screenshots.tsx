@@ -1,5 +1,3 @@
-// screenshots. renders every page offscreen with opentui's test renderer,
-// grabs the styled characters, and lets the python script turn them into pngs.
 import { testRender } from "@opentui/react/test-utils";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
