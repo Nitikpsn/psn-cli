@@ -1,22 +1,16 @@
 # psn-cli
 
-a little productivity app that lives in your terminal. it's a todo list, a
-timer, a stopwatch, and a fake arch desktop all in one. no accounts, no cloud,
-no database — your stuff just stays on your machine.
+**description:** a little productivity app that lives in your terminal. it's a
+todo list, a timer, a stopwatch, and a fake arch desktop all in one. no accounts,
+no cloud, no database — your stuff just stays on your machine.
 
-![psn-cli home](screenshots/home-window.png)
-![psn-cli tasks](screenshots/tasks-window.png)
-![psn-cli timer](screenshots/timer-window.png)
-![psn-cli stopwatch](screenshots/stopwatch-window.png)
-![psn-cli larp](screenshots/larp-window.png)
+## code repo
 
----
+https://github.com/Nitikpsn/psn-cli
 
-## just wanna try it
+## playable link
 
-one line. it installs bun if you don't have it, grabs the source, and compiles a
-binary right on your machine — which is the whole trick with OpenTUI, since a
-binary built somewhere else is missing the matching native library:
+linux / mac / wsl:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Nitikpsn/psn-cli/main/install.sh | sh
@@ -28,8 +22,41 @@ windows, in powershell:
 irm https://raw.githubusercontent.com/Nitikpsn/psn-cli/main/install.ps1 | iex
 ```
 
-the binary lands in `~/.local/bin` (`%LOCALAPPDATA%\psn-cli\bin` on windows).
-override that with `PSN_CLI_PREFIX`, or pick a version with `PSN_CLI_REF`.
+it installs bun if you don't have it, grabs the source, and compiles the binary
+on your own machine. that's the trick — opentui needs its native library baked
+in, so a binary built somewhere else comes out broken. binary lands in
+`~/.local/bin` (`%LOCALAPPDATA%\psn-cli\bin` on windows). change that with
+`PSN_CLI_PREFIX`, or pick a version with `PSN_CLI_REF`.
+
+## screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/home-window.png" width="480" alt="psn-cli home"><br><b>home</b></td>
+    <td align="center"><img src="screenshots/tasks-window.png" width="480" alt="psn-cli tasks"><br><b>tasks</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/timer-window.png" width="480" alt="psn-cli timer"><br><b>timer</b></td>
+    <td align="center"><img src="screenshots/stopwatch-window.png" width="480" alt="psn-cli stopwatch"><br><b>stopwatch</b></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="screenshots/larp-window.png" width="760" alt="psn-cli larp"><br><b>larp</b></td>
+  </tr>
+</table>
+
+## hackatime projects
+
+just psn-cli for now. that's the one i've been logging hours on — the tui, the
+timers, the installer, all of it. if i build anything else, it'll go here.
+
+## ai declaration
+
+i used an ai assistant (opencode) while making this. it helped me write the
+install scripts, work out why the compiled opentui binary kept breaking, and
+clean up this readme. the app itself, the design, and the testing are mine, and i
+read through everything it wrote before i kept it.
+
+---
 
 ## what it does
 
