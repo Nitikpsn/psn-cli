@@ -16,9 +16,6 @@ import { TasksScreen } from "../src/screens/TasksScreen.tsx";
 import { TimerScreen } from "../src/screens/TimerScreen.tsx";
 import type { Task } from "../src/types.ts";
 
-const WIDTH = 130;
-const HEIGHT = 44;
-
 const tasks: Task[] = [
   {
     id: "1",
@@ -98,9 +95,16 @@ const larp: LarpApi = {
   reset: stub,
 };
 
-const pages: Array<{ name: string; node: ReactNode }> = [
+const pages: Array<{
+  name: string;
+  width: number;
+  height: number;
+  node: ReactNode;
+}> = [
   {
     name: "home",
+    width: 130,
+    height: 26,
     node: (
       <HomeScreen
         tasks={tasks}
@@ -116,6 +120,8 @@ const pages: Array<{ name: string; node: ReactNode }> = [
   },
   {
     name: "tasks",
+    width: 130,
+    height: 26,
     node: (
       <TasksScreen
         tasks={tasks}
@@ -128,14 +134,20 @@ const pages: Array<{ name: string; node: ReactNode }> = [
   },
   {
     name: "timer",
+    width: 130,
+    height: 28,
     node: <TimerScreen timer={timer} onHome={stub} onQuit={stub} />,
   },
   {
     name: "stopwatch",
+    width: 130,
+    height: 28,
     node: <StopwatchScreen stopwatch={stopwatch} onHome={stub} onQuit={stub} />,
   },
   {
     name: "larp",
+    width: 130,
+    height: 44,
     node: <LarpScreen larp={larp} onHome={stub} onQuit={stub} />,
   },
 ];
@@ -143,7 +155,10 @@ const pages: Array<{ name: string; node: ReactNode }> = [
 const frames = [];
 
 for (const page of pages) {
-  const setup = await testRender(page.node, { width: WIDTH, height: HEIGHT });
+  const setup = await testRender(page.node, {
+    width: page.width,
+    height: page.height,
+  });
   await setup.renderOnce();
 
   const frame = setup.captureSpans();

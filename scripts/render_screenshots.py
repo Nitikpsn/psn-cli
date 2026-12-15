@@ -7,9 +7,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-SIZE = 18
+SIZE = 16
 PAD = 16
 BLACK = (0, 0, 0)
 
@@ -142,6 +142,61 @@ def draw_box(draw, ch, x0, x1, y0, y1, fg):
         v(cx - gap, y0, top)
 
 
+def wrap_terminal(img, title):
+    """Put the capture in a terminal window. The screen is real, the chrome is just for the readme."""
+    bar = 38
+    w, h = img.size
+    win = Image.new("RGB", (w, h + bar), BLACK)
+    win.paste(img, (0, bar))
+
+    d = ImageDraw.Draw(win)
+    d.rectangle([0, 0, w, bar - 1], fill=(15, 15, 17))
+    d.line([0, bar - 1, w, bar - 1], fill=(38, 38, 42))
+
+    for i, dot in enumerate([(255, 95, 87), (254, 188, 46), (40, 200, 64)]):
+        x = 21 + i * 18
+        d.ellipse([x - 5, bar // 2 - 5, x + 5, bar // 2 + 5], fill=dot)
+
+    font = ImageFont.truetype(find_font("DejaVu Sans Mono"), 13)
+    tw = d.textlength(title, font=font)
+    d.text(((w - tw) / 2, bar / 2 - 8), title, font=font, fill=(138, 138, 143))
+    return win
+
+
+def present(win, path):
+    """Dark backdrop, soft shadow, rounded window. Keeps the screenshot from floating on white."""
+    pad = 46
+    W, H = win.width + pad * 2, win.height + pad * 2
+
+    img = Image.new("RGB", (W, H), (6, 6, 7))
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        c = round(16 - 10 * (y / H))
+        d.line([0, y, W, y], fill=(c, c, c + 2))
+
+    shadow = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(shadow).rounded_rectangle(
+        [pad, pad + 14, pad + win.width, pad + 14 + win.height],
+        radius=16,
+        fill=200,
+    )
+    img.paste((0, 0, 0), (0, 0), shadow.filter(ImageFilter.GaussianBlur(24)))
+
+    mask = Image.new("L", win.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [0, 0, win.width - 1, win.height - 1], radius=12, fill=255
+    )
+    img.paste(win, (pad, pad), mask)
+
+    d.rounded_rectangle(
+        [pad, pad, pad + win.width - 1, pad + win.height - 1],
+        radius=12,
+        outline=(45, 45, 49),
+        width=1,
+    )
+    img.save(path)
+
+
 def main():
     frames = json.loads(Path(sys.argv[1]).read_text())
     out = Path(sys.argv[2])
@@ -187,7 +242,8 @@ def main():
                     low = round(y + ch_h * 0.9)
                     draw.line([PAD + start * cw, low, PAD + col * cw, low], fill=fg)
 
-        img.save(out / f"{frame['name']}.png")
+        win = wrap_terminal(img, f"psn — {frame['name']}")
+        present(win, out / f"{frame['name']}.png")
 
 
 if __name__ == "__main__":
