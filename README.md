@@ -4,20 +4,14 @@
 
 ![typescript](https://img.shields.io/badge/typescript-3178C6?logo=typescript&logoColor=white) ![react](https://img.shields.io/badge/react-61DAFB?logo=react&logoColor=black) ![bun](https://img.shields.io/badge/bun-FBF0DF?logo=bun&logoColor=black) ![opentui](https://img.shields.io/badge/opentui-181717?logo=terminal&logoColor=white) ![json](https://img.shields.io/badge/json-000000?logo=json&logoColor=white) ![git](https://img.shields.io/badge/git-F05032?logo=git&logoColor=white)
 
-## code repo
-
-https://github.com/Nitikpsn/psn-cli
-
-## playable link
+## link
 
 linux mac wsl
-
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Nitikpsn/psn-cli/main/install.sh | sh
 ```
 
 windows powershell
-
 ```powershell
 irm https://raw.githubusercontent.com/Nitikpsn/psn-cli/main/install.ps1 | iex
 ```
