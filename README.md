@@ -1,4 +1,4 @@
-# **PSN CLI**
+#                           **𝗣𝗦𝗡-𝗖𝗟𝗜**
 
 <img align="right" src="https://hackatime.hackclub.com/api/v1/badge/U0A65ABPVHV/repo/Nitikpsn/psn-cli" alt="hackatime">
 
@@ -40,26 +40,17 @@ it installs bun for you then builds on your machine
   </tr>
 </table>
 
-## hackatime projects
-
-just psn cli right now
-
-## ai declaration
-
-i used opencode for the install scripts and this readme
-the app and the tests are mine
-
 ## what it does
 
 home screen with all the tools
 tasks with priorities and checkboxes
 countdown timer with presets
 stopwatch with laps
-LARP desktop
+LARP 
 tasks save to a plain file
 nothing phones home
 
-## what you need
+## what need
 
 bun 1.3.14 to build it
 a terminal to run it
@@ -119,7 +110,7 @@ tasks live in `~/.psn-cli/tasks.json`
 
 move them with `PSN_CLI_TASKS_FILE=/tmp/tasks.json bun start`
 
-## commands i use
+## commands to use
 
 ```bash
 bun start
@@ -159,3 +150,7 @@ scripts/
   screenshots.tsx    renders every page offscreen
   render_screenshots.py  paints those frames into the readme pngs
 ```
+
+>## ai declaration
+>i used Chatgpt and Gemnai  for the install scripts and this readme polishing
+>the app screenshots and for mockups
