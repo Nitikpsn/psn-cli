@@ -12,6 +12,18 @@ live stats, and saves everything locally.
 
 ---
 
+## Try it
+
+Prebuilt Linux x64 binary. No build step, no Bun needed:
+
+```bash
+curl -L -o psn-cli https://github.com/Nitikpsn/psn-cli/releases/download/v0.1.0/psn-cli-linux-x64
+chmod +x psn-cli
+./psn-cli
+```
+
+Or get it from the [v0.1.0 release page](https://github.com/Nitikpsn/psn-cli/releases/tag/v0.1.0).
+
 ## Features
 
 - Home screen with a tool list and live stats
@@ -36,11 +48,12 @@ live stats, and saves everything locally.
 
 ## Requirements
 
-- [Bun](https://bun.sh/) 1.3.14 or later
+- [Bun](https://bun.sh/) 1.3.14 or later, only for running from source
+- The prebuilt binary needs just a Linux x64 terminal
 
 See the [OpenTUI runtime support documentation](https://opentui.com/docs/getting-started/runtime-support/) for platform requirements.
 
-## Getting started
+## Running from source
 
 ```bash
 bun install
