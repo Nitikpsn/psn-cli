@@ -14,15 +14,22 @@ no database — your stuff just stays on your machine.
 
 ## just wanna try it
 
-don't feel like installing bun? there's a prebuilt binary for linux x64:
+one line. it installs bun if you don't have it, grabs the source, and compiles a
+binary right on your machine — which is the whole trick with OpenTUI, since a
+binary built somewhere else is missing the matching native library:
 
-```bash
-curl -L -o psn-cli https://github.com/Nitikpsn/psn-cli/releases/download/v0.1.0/psn-cli-linux-x64
-chmod +x psn-cli
-./psn-cli
+```sh
+curl -fsSL https://raw.githubusercontent.com/Nitikpsn/psn-cli/main/install.sh | sh
 ```
 
-or check out the [v0.1.0 release](https://github.com/Nitikpsn/psn-cli/releases/tag/v0.1.0).
+windows, in powershell:
+
+```powershell
+irm https://raw.githubusercontent.com/Nitikpsn/psn-cli/main/install.ps1 | iex
+```
+
+the binary lands in `~/.local/bin` (`%LOCALAPPDATA%\psn-cli\bin` on windows).
+override that with `PSN_CLI_PREFIX`, or pick a version with `PSN_CLI_REF`.
 
 ## what it does
 
@@ -48,8 +55,8 @@ or check out the [v0.1.0 release](https://github.com/Nitikpsn/psn-cli/releases/t
 
 ## what you need
 
-- [bun](https://bun.sh/) 1.3.14+ if you're running from source
-- the binary only needs a linux x64 terminal
+- [bun](https://bun.sh/) 1.3.14+ only while installing or running from source
+- the compiled binary needs nothing but a terminal (linux, macos, windows)
 
 if you're on something weird, [opentui's support page](https://opentui.com/docs/getting-started/runtime-support/) has the details.
 
