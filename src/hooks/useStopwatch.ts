@@ -7,7 +7,6 @@ export interface Lap {
   totalMs: number;
 }
 
-
 export interface StopwatchApi {
   elapsedMs: number;
   laps: Lap[];
@@ -16,7 +15,6 @@ export interface StopwatchApi {
   lap: () => void;
   reset: () => void;
 }
-
 
 export function useStopwatch(active = true): StopwatchApi {
   const [accumulatedMs, setAccumulatedMs] = useState(0);
@@ -45,16 +43,19 @@ export function useStopwatch(active = true): StopwatchApi {
     if (startedAt === null) return;
 
     const total = accumulatedMs + (Date.now() - startedAt);
-    const previous = laps[laps.length - 1]?.totalMs ?? 0;
 
-    setLaps((current) => [
-      ...current,
-      {
-        index: current.length + 1,
-        splitMs: total - previous,
-        totalMs: total,
-      },
-    ]);
+    setLaps((current) => {
+      const previous = current[current.length - 1]?.totalMs ?? 0;
+
+      return [
+        ...current,
+        {
+          index: current.length + 1,
+          splitMs: total - previous,
+          totalMs: total,
+        },
+      ];
+    });
   };
 
   const reset = () => {

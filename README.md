@@ -14,13 +14,13 @@ live stats, and saves everything locally.
 
 ## Features
 
-- Home screen with feature cards and live stats
+- Home screen with a tool list and live stats
 - Tasks with priorities, completion, and one-key clearing
 - Countdown timer with presets that keeps running on other pages
 - Stopwatch with laps that also keeps running in the background
 - LARP desktop with fake neofetch, btop bars, htop processes, and dmesg logs
 - Automatic local persistence with atomic JSON writes
-- Keyboard-first UI with a responsive card layout
+- Keyboard-first UI with a responsive layout
 - No accounts, no network, no database
 
 ## Tech stack
@@ -51,10 +51,11 @@ Use `bun dev` to run with file watching.
 
 ## The home screen
 
-The app starts on **Home**, a 2×2 grid of cards: Tasks, Timer, Stopwatch,
-and LARP. Each card shows its live state — task counts, remaining time, elapsed
-time, or whether LARP is running — so activity stays visible while the tools
-are open in the background.
+The app starts on **Home**, a list of tools: Tasks, Timer, Stopwatch, and LARP.
+Each row shows its live state — task counts, remaining time, elapsed time, or
+whether LARP is running — so activity stays visible while the tools are open in
+the background. On terminals at least 76 columns wide, a preview pane shows the
+selected tool.
 
 | Key                   | Action                        |
 | --------------------- | ----------------------------- |
@@ -65,8 +66,8 @@ are open in the background.
 | `q`                   | Quit                          |
 | `Ctrl+C`              | Quit                          |
 
-Clicking a card opens it too. Below 52 columns the cards stack into one
-column.
+Clicking a row opens it too. Below 76 columns the preview hides and the list
+fills the screen.
 
 ## Tasks
 

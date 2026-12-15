@@ -13,7 +13,6 @@ export function pad2(value: number): string {
   return String(Math.abs(Math.trunc(value))).padStart(2, "0");
 }
 
-
 export function formatStopwatch(ms: number): string {
   const totalCentis = Math.max(0, Math.floor(ms / 10));
   const centis = totalCentis % 100;
@@ -29,7 +28,6 @@ export function formatStopwatch(ms: number): string {
 
   return `${clock}.${pad2(centis)}`;
 }
-
 
 export function formatCountdown(ms: number): string {
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000));

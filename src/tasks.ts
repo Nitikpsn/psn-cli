@@ -37,8 +37,7 @@ export function sortTasks(tasks: Task[]): Task[] {
       a.createdAt.localeCompare(b.createdAt) ||
       a.id.localeCompare(b.id),
   );
-} 
-
+}
 
 export function nextPriority(current: Priority, step = 1): Priority {
   const index = PRIORITIES.indexOf(current);
@@ -46,23 +45,19 @@ export function nextPriority(current: Priority, step = 1): Priority {
   return PRIORITIES[nextIndex] ?? "medium";
 }
 
-  
 export function toggleTask(tasks: Task[], id: string): Task[] {
   return tasks.map((task) =>
     task.id === id ? { ...task, completed: !task.completed } : task,
   );
 }
 
-
 export function deleteTask(tasks: Task[], id: string): Task[] {
   return tasks.filter((task) => task.id !== id);
 }
 
-
 export function clearCompleted(tasks: Task[]): Task[] {
   return tasks.filter((task) => !task.completed);
 }
-
 
 export function setTaskPriority(
   tasks: Task[],

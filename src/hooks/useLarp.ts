@@ -29,6 +29,6 @@ export function useLarp(active: boolean): LarpApi {
     system,
     running,
     toggle: () => setRunning((value) => !value),
-    reset: () => setSystem(createSystem(Math.floor(Math.random() * 1_000_000))),
+    reset: () => setSystem(createSystem()),
   };
 }
