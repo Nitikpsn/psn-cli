@@ -1,8 +1,8 @@
 # psn-cli
 
-A keyboard-driven productivity suite for the terminal, built with OpenTUI,
-React, TypeScript, and Bun. It opens on a home screen with feature cards and
-live stats, and saves everything locally.
+a little productivity app that lives in your terminal. it's a todo list, a
+timer, a stopwatch, and a fake arch desktop all in one. no accounts, no cloud,
+no database — your stuff just stays on your machine.
 
 ![psn-cli home](screenshots/home-window.png)
 ![psn-cli tasks](screenshots/tasks-window.png)
@@ -12,9 +12,9 @@ live stats, and saves everything locally.
 
 ---
 
-## Try it
+## just wanna try it
 
-Prebuilt Linux x64 binary. No build step, no Bun needed:
+don't feel like installing bun? there's a prebuilt binary for linux x64:
 
 ```bash
 curl -L -o psn-cli https://github.com/Nitikpsn/psn-cli/releases/download/v0.1.0/psn-cli-linux-x64
@@ -22,144 +22,142 @@ chmod +x psn-cli
 ./psn-cli
 ```
 
-Or get it from the [v0.1.0 release page](https://github.com/Nitikpsn/psn-cli/releases/tag/v0.1.0).
+or check out the [v0.1.0 release](https://github.com/Nitikpsn/psn-cli/releases/tag/v0.1.0).
 
-## Features
+## what it does
 
-- Home screen with a tool list and live stats
-- Tasks with priorities, completion, and one-key clearing
-- Countdown timer with presets that keeps running on other pages
-- Stopwatch with laps that also keeps running in the background
-- LARP desktop with fake neofetch, btop bars, htop processes, and dmesg logs
-- Automatic local persistence with atomic JSON writes
-- Keyboard-first UI with a responsive layout
-- No accounts, no network, no database
+- home screen with a list of the tools and what they're doing right now
+- tasks with priorities, checkboxes, and a key to nuke the finished ones
+- countdown timer with presets that keeps running when you're on other pages
+- stopwatch with laps, also keeps running in the background
+- larp desktop with fake neofetch, btop bars, htop processes, and dmesg spam
+- tasks save themselves to a plain file, no database stuff
+- everything is keyboard-first and fits whatever size your terminal is
+- nothing phones home
 
-## Tech stack
+## what's inside
 
-| Technology | Used for                          |
-| ---------- | --------------------------------- |
-| TypeScript | Application logic and type safety |
-| OpenTUI    | Terminal rendering                |
-| React      | Components and state              |
-| Bun        | Runtime, packages, and tests      |
-| JSON       | Local task storage                |
-| Git        | Version control                   |
+| thing       | why                              |
+| ----------- | -------------------------------- |
+| typescript  | stops me from shipping dumb bugs |
+| opentui     | draws the terminal ui            |
+| react       | screens and state                |
+| bun         | runs it, installs stuff, tests   |
+| json        | where tasks go                   |
+| git         | obviously                        |
 
-## Requirements
+## what you need
 
-- [Bun](https://bun.sh/) 1.3.14 or later, only for running from source
-- The prebuilt binary needs just a Linux x64 terminal
+- [bun](https://bun.sh/) 1.3.14+ if you're running from source
+- the binary only needs a linux x64 terminal
 
-See the [OpenTUI runtime support documentation](https://opentui.com/docs/getting-started/runtime-support/) for platform requirements.
+if you're on something weird, [opentui's support page](https://opentui.com/docs/getting-started/runtime-support/) has the details.
 
-## Running from source
+## from source
 
 ```bash
 bun install
 bun start
 ```
 
-Use `bun dev` to run with file watching.
+`bun dev` is the same thing but it restarts when you edit a file.
 
-## The home screen
+## home
 
-The app starts on **Home**, a list of tools: Tasks, Timer, Stopwatch, and LARP.
-Each row shows its live state — task counts, remaining time, elapsed time, or
-whether LARP is running — so activity stays visible while the tools are open in
-the background. On terminals at least 76 columns wide, a preview pane shows the
-selected tool.
+this is where you start. arrows or h/j/k/l to move, enter to open something. every
+card shows what's happening — tasks left, time on the timer, stopwatch time,
+whether larp is running — so you can see it while you're somewhere else. if your
+terminal is at least 76 columns wide, there's a preview of the selected tool on
+the right. smaller than that, the list just fills the screen.
 
-| Key                   | Action                        |
+| key                   | does                          |
 | --------------------- | ----------------------------- |
-| `↑` / `↓` / `←` / `→` | Move between cards            |
-| `h` / `j` / `k` / `l` | Move between cards (vim keys) |
-| `Enter` / `Space`     | Open the selected tool        |
-| `1` / `2` / `3` / `4` | Jump straight to a tool       |
-| `q`                   | Quit                          |
-| `Ctrl+C`              | Quit                          |
+| `↑` / `↓` / `←` / `→` | move between cards            |
+| `h` / `j` / `k` / `l` | move between cards (vim keys) |
+| `Enter` / `Space`     | open the selected tool        |
+| `1` / `2` / `3` / `4` | jump straight to a tool       |
+| `q`                   | quit                          |
+| `Ctrl+C`              | quit                          |
 
-Clicking a row opens it too. Below 76 columns the preview hides and the list
-fills the screen.
+you can click a row too.
 
-## Tasks
+## tasks
 
-Add tasks, set priorities, complete them, and clear finished work. Tasks are
-saved automatically after every change. Press `Esc` to go home.
+type a task, pick a priority, hit enter. space or enter checks one off, `c`
+clears all the finished ones. saves itself after every change so you never have
+to think about it. `Esc` goes home.
 
-### While adding a task
+### adding a task
 
-| Key      | Action                             |
-| -------- | ---------------------------------- |
-| `Enter`  | Add the task                       |
-| `Tab`    | Switch to the task list            |
-| `Ctrl+P` | Cycle priority for the next task   |
-| `Esc`    | Clear the draft, or go home        |
-| `Ctrl+C` | Quit                               |
+| key      | does                           |
+| -------- | ------------------------------ |
+| `Enter`  | add the task                   |
+| `Tab`    | switch to the task list        |
+| `Ctrl+P` | cycle priority for the next one |
+| `Esc`    | clear the draft, or go home    |
+| `Ctrl+C` | quit                           |
 
-### While managing tasks
+### messing with tasks
 
-| Key             | Action                               |
-| --------------- | ------------------------------------ |
-| `↑` / `↓`       | Move selection (`k` / `j` also work) |
-| `Space`/`Enter` | Toggle completed                     |
-| `1` / `2` / `3` | Set high / medium / low priority     |
-| `p`             | Cycle priority                       |
-| `d`             | Delete the selected task             |
-| `c`             | Clear all completed tasks            |
-| `a` / `i`       | Focus the new-task input             |
-| `Tab`           | Focus the new-task input             |
-| `Esc`           | Back to the home screen              |
-| `q`             | Quit                                 |
+| key             | does                              |
+| --------------- | --------------------------------- |
+| `↑` / `↓`       | move selection (`k` / `j` work)   |
+| `Space`/`Enter` | toggle done                       |
+| `1` / `2` / `3` | high / medium / low priority      |
+| `p`             | cycle priority                    |
+| `d`             | delete the selected task          |
+| `c`             | clear all completed tasks         |
+| `a` / `i`       | focus the new-task input          |
+| `Tab`           | focus the new-task input          |
+| `Esc`           | back home                         |
+| `q`             | quit                              |
 
-## Timer
+## timer
 
-Countdown timer with these presets: `1`, `3`, `5`, `10`, `15`, `25`, `45`,
-and `60` minutes. The timer keeps counting while you browse other pages, and
-the home card shows the time remaining.
+countdown with presets: `1`, `3`, `5`, `10`, `15`, `25`, `45`, and `60` minutes.
+it keeps counting while you're on other pages and the home card shows what's
+left. you can only change the length when it's paused or idle.
 
-| Key             | Action                                  |
-| --------------- | --------------------------------------- |
-| `Enter`/`Space` | Start or pause                          |
-| `↑` / `↓`       | Previous / next preset                  |
-| `1`–`8`         | Pick a preset directly                  |
-| `-` / `+`       | Nudge the duration by one minute        |
-| `r`             | Reset to the selected duration          |
-| `Esc`           | Back to the home screen                 |
-| `q`             | Quit                                    |
+| key             | does                          |
+| --------------- | ----------------------------- |
+| `Enter`/`Space` | start or pause                |
+| `↑` / `↓`       | previous / next preset        |
+| `1`–`8`         | pick a preset directly        |
+| `-` / `+`       | nudge by one minute           |
+| `r`             | reset to the selected length  |
+| `Esc`           | back home                     |
+| `q`             | quit                          |
 
-The duration can only be changed while the timer is paused or idle.
+## stopwatch
 
-## Stopwatch
+counts up to hundredths of a second and records lap splits. like the timer, it
+keeps going when you leave the page.
 
-Counts up with centisecond precision and records lap splits. Like the timer,
-it keeps running when you leave the page.
+| key             | does               |
+| --------------- | ------------------ |
+| `Enter`/`Space` | start or pause     |
+| `l`             | record a lap       |
+| `r`             | reset the stopwatch |
+| `Esc`           | back home          |
+| `q`             | quit               |
 
-| Key             | Action                   |
-| --------------- | ------------------------ |
-| `Enter`/`Space` | Start or pause           |
-| `l`             | Record a lap             |
-| `r`             | Reset the stopwatch      |
-| `Esc`           | Back to the home screen  |
-| `q`             | Quit                     |
+## larp
 
-## LARP
+a fake arch desktop for screenshots. none of it is real — a random walk makes
+up cpu cores, memory, disk, network, fake htop processes, and dmesg lines.
+nothing saves and no real machine gets hurt. `r` rerolls the whole system.
 
-A fake Arch desktop for posting screenshots. There is no real system behind
-it: a random walk drives CPU cores, memory, disk, network, the htop process
-list, and the dmesg feed. Nothing is saved, and no real machine is harmed.
+| key             | does                      |
+| --------------- | ------------------------- |
+| `Enter`/`Space` | pause or resume the ticks |
+| `r`             | reroll with a fresh system |
+| `Esc`           | back home                 |
+| `q`             | quit                      |
 
-| Key             | Action                       |
-| --------------- | ---------------------------- |
-| `Enter`/`Space` | Pause or resume the updates  |
-| `r`             | Reroll with a fresh system   |
-| `Esc`           | Back to the home screen      |
-| `q`             | Quit                         |
+## where your stuff goes
 
-## Data storage
-
-Tasks live in `~/.psn-cli/tasks.json` by default. The format is plain JSON, so
-you can inspect or back it up by hand:
+tasks live in `~/.psn-cli/tasks.json`. it's just json, so you can open it and
+look at it if you want:
 
 ```json
 [
@@ -173,51 +171,51 @@ you can inspect or back it up by hand:
 ]
 ```
 
-Set `PSN_CLI_TASKS_FILE` to use a different location:
+want it somewhere else?
 
 ```bash
 PSN_CLI_TASKS_FILE=/tmp/tasks.json bun start
 ```
 
-Timer and stopwatch state is in memory and resets when the app quits.
+timer and stopwatch forget everything when you quit. only tasks stick around.
 
-## Scripts
+## commands i use
 
 ```bash
-bun start       # run the app
-bun dev         # run with file watching
-bun test        # run unit tests
+bun start       # run it
+bun dev         # run it and restart on edits
+bun test        # run the tests
 bun run typecheck
-bun run screenshots  # regenerate the README screenshots
+bun run screenshots  # redo the readme pics
 ```
 
-## Project structure
+## where stuff lives
 
 ```
 src/
-  index.tsx          app bootstrap and renderer lifecycle
-  App.tsx            page router, shared timer/stopwatch/larp state, persistence
+  index.tsx          starts the app
+  App.tsx            page switching, shared timer/stopwatch/larp, saving tasks
   screens/
-    HomeScreen.tsx   feature cards and live stats
-    TasksScreen.tsx  task manager UI and keyboard handling
-    TimerScreen.tsx  countdown timer page
-    StopwatchScreen.tsx  stopwatch and laps page
-    LarpScreen.tsx   fake linux desktop page
+    HomeScreen.tsx   tool cards and live stats
+    TasksScreen.tsx  task list and keyboard handling
+    TimerScreen.tsx  countdown page
+    StopwatchScreen.tsx  stopwatch and laps
+    LarpScreen.tsx   fake linux desktop
   components/
-    Layout.tsx       shared window chrome, header, and footer
+    Layout.tsx       header, footer, and window framing
   hooks/
     useTimer.ts      timer state machine
-    useStopwatch.ts  stopwatch state and laps
+    useStopwatch.ts  stopwatch and laps state
     useLarp.ts       fake system tick loop
-    useTick.ts       interval-based repaint hook
-  time.ts            time formatting and timer presets
-  tasks.ts           task creation, sorting, and mutations
-  larp.ts            fake system, htop rows, bars, and dmesg lines
-  storage.ts         JSON load/save with atomic writes
-  theme.ts           shared colors
-  types.ts           Task, Priority, and ScreenId types
-  *.test.ts          Bun unit tests
+    useTick.ts       repaint hook
+  time.ts            time formatting and presets
+  tasks.ts           task creation, sorting, and changes
+  larp.ts            fake system, htop rows, bars, dmesg lines
+  storage.ts         json load/save
+  theme.ts           colors
+  types.ts           Task, Priority, ScreenId types
+  *.test.ts          bun tests
 scripts/
   screenshots.tsx    renders every page offscreen
-  render_screenshots.py  paints those frames into the README pngs
+  render_screenshots.py  paints those frames into the readme pngs
 ```
